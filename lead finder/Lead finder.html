@@ -951,7 +951,7 @@ Best regards,
     <script>
         function $(i) { return document.getElementById(i) }
         if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000/");
-        var authUser = null, authBusy = false, API_BASE = (location.port == "5000") ? "" : "http://127.0.0.1:5000";
+        var authUser = null, authBusy = false, API_BASE = "";
         var workspaceTheme = localStorage.getItem("prospectnexa-workspace-theme") || "dark";
         function applyWorkspaceTheme(theme) { workspaceTheme = theme == "light" ? "light" : "dark"; $("appView").classList.toggle("workspace-light", workspaceTheme == "light"); $("themeDark").classList.toggle("active", workspaceTheme == "dark"); $("themeLight").classList.toggle("active", workspaceTheme == "light"); $("themeDark").setAttribute("aria-pressed", workspaceTheme == "dark" ? "true" : "false"); $("themeLight").setAttribute("aria-pressed", workspaceTheme == "light" ? "true" : "false"); localStorage.setItem("prospectnexa-workspace-theme", workspaceTheme) }
         async function api(path, options) { var settings = options || {}; settings.credentials = "include"; settings.headers = Object.assign({ "Content-Type": "application/json" }, settings.headers || {}); var response = await fetch(API_BASE + path, settings); if (response.status == 401 && authUser) showAuth("Your session expired. Please log in again."); return response }
