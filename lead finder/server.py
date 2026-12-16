@@ -242,7 +242,7 @@ def assistant_fallback(message):
     query = " ".join(str(message or "").casefold().split())
     if any(term in query for term in ("password", "jwt", "api key", ".env", "secret")):
         return "I can explain the product, but I cannot show passwords, API keys, JWT secrets, .env values, or private database records."
-    if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "about the product", "how does this work")):
+    if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "what does leadfinder do", "what does prospectnexa do", "about the product", "how does this work")):
         return "ProspectNexa helps you find companies and decision-makers, review contact-data quality, save useful leads, and move them through a simple follow-up pipeline."
     if any(term in query for term in ("login", "log in", "sign up", "signup", "account", "forgot")):
         return "Create an account with your name, email, and an 8+ character password. Then log in with that email and password. Forgot-password email requires SMTP configuration on the server."
@@ -496,6 +496,18 @@ def admin_index():
 def me():
     user = current_user()
     return jsonify({"authenticated": bool(user), "user": user_json(user) if user else None})
+
+
+@app.post("/api/assistant/preview")
+def assistant_preview():
+    """Safe pre-login assistant: product-guide answers only, never paid provider calls."""
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()
+    if not message:
+        return json_error("Please enter a question")
+    if len(message) > 1200:
+        return json_error("Please keep the question under 1,200 characters")
+    return jsonify({"answer": assistant_fallback(message), "mode": "public-guide"})
 
 
 @app.post("/api/assistant")

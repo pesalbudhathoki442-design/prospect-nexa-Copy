@@ -421,6 +421,30 @@
         #appView.workspace-light .assistant-message { border-color:#dce4ef; color:#263b57; background:#fff }
         #appView.workspace-light .assistant-message.user { border-color:#b9b0ff; color:#2a205f; background:#eeeaff }
         #appView.workspace-light .assistant-compose textarea { background:#fff; border-color:#ccd7e7; color:#14243b }
+        .assistant-widget { position:fixed; right:24px; bottom:24px; z-index:40; display:flex; flex-direction:column; align-items:flex-end; gap:10px }
+        .assistant-launcher { display:inline-flex; align-items:center; gap:8px; width:auto; min-width:0; padding:11px 16px; border:1px solid #8a7cff; border-radius:999px; color:#fff; background:linear-gradient(135deg,#6957de,#a44df0); box-shadow:0 14px 32px rgba(55,38,150,.28); font-size:13px; font-weight:750 }
+        .assistant-launcher:hover { border-color:#c9c2ff; transform:translateY(-2px) }
+        .assistant-launcher.hide, .assistant-popup.hide { display:none }
+        .assistant-popup { width:min(370px,calc(100vw - 28px)); overflow:hidden; border:1px solid #dce4ef; border-radius:17px; background:#fff; box-shadow:0 22px 60px rgba(21,37,70,.2); color:#15263f }
+        .assistant-popup-head { display:flex; align-items:center; gap:10px; padding:14px 15px; color:#fff; background:linear-gradient(135deg,#172b52,#5638a9) }
+        .assistant-popup-head strong { margin-right:auto; font-size:14px }
+        .assistant-popup-head small { opacity:.78; font-size:10px }
+        .assistant-popup-close { width:auto; padding:2px 6px; border:0; color:#fff; background:transparent; font-size:18px; line-height:1 }
+        .assistant-popup-close:hover { border:0; background:rgba(255,255,255,.12); transform:none }
+        .assistant-popup-messages { display:grid; gap:8px; max-height:260px; overflow:auto; padding:13px 14px 5px }
+        .assistant-popup-message { max-width:90%; padding:9px 11px; border:1px solid #e0e7f0; border-radius:11px; color:#334862; background:#f6f9fd; font-size:12px; line-height:1.5; white-space:pre-wrap }
+        .assistant-popup-message.user { justify-self:end; border-color:#c6bcff; color:#2b216a; background:#eeeaff }
+        .assistant-popup-compose { display:flex; align-items:flex-end; gap:7px; padding:9px 13px 0 }
+        .assistant-popup-compose textarea { min-height:48px; flex:1; resize:vertical; border-color:#d5dfec; color:#172b47; background:#fff; font-size:12px }
+        .assistant-popup-compose button { width:auto; min-width:55px; padding:9px 11px; font-size:12px }
+        .assistant-popup-note { margin:7px 14px 13px; color:#7a8aa0; font-size:10px; line-height:1.4 }
+        #appView .assistant-popup { border-color:#304366; background:#101a30 }
+        #appView .assistant-popup-messages { background:#101a30 }
+        #appView .assistant-popup-message { border-color:#2b3a5b; color:#dbe5f5; background:#15213a }
+        #appView .assistant-popup-message.user { border-color:#5e52c9; color:#fff; background:#3c347c }
+        #appView .assistant-popup-compose textarea { border-color:#2b3a5b; color:#eef4ff; background:#0d172b }
+        #appView .assistant-popup-note { color:#8fa0bc }
+        @media(max-width:600px) { .assistant-widget { right:14px; bottom:14px } .assistant-launcher { padding:10px 13px } }
         table { min-width:760px }
         th, td { border-bottom-color:#2b302a; color:#e1e6dc }
         th { color:#92998f; font-size:11px; text-transform:uppercase; letter-spacing:.05em }
@@ -868,6 +892,15 @@
 </head>
 
 <body>
+    <div class="assistant-widget" id="assistantWidget">
+        <section class="assistant-popup hide" id="assistantPopup" aria-label="LeadFinder assistant">
+            <div class="assistant-popup-head"><strong>LeadFinder Assistant</strong><small id="assistantPopupMode">Before login</small><button class="assistant-popup-close" id="assistantPopupClose" type="button" aria-label="Close assistant">×</button></div>
+            <div class="assistant-popup-messages" id="assistantPopupMessages" role="log" aria-live="polite"><div class="assistant-popup-message">Hi! Ask me what LeadFinder does, how search and imports work, or what is coming soon.</div></div>
+            <div class="assistant-popup-compose"><textarea id="assistantPopupQuestion" rows="2" placeholder="Ask about LeadFinder..."></textarea><button class="p" id="assistantPopupAsk" type="button">Ask</button></div>
+            <p class="assistant-popup-note" id="assistantPopupNote">This public preview answers product questions. Log in for your workspace assistant.</p>
+        </section>
+        <button class="assistant-launcher" id="assistantLauncher" type="button"><span aria-hidden="true">✦</span> Ask LeadFinder</button>
+    </div>
     <div id="landingView" class="landing-view">
         <header class="landing-nav landing-new-nav">
             <div class="landing-brand landing-home-trigger" id="landingHomeLink"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>ProspectNexa</div>
@@ -1185,7 +1218,7 @@ Best regards,
         function $(i) { return document.getElementById(i) }
         if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000" + (location.pathname || "/") + location.search + location.hash);
         var authUser = null, authBusy = false, API_BASE = "";
-        var assistantHistory = [], assistantBusy = false;
+        var assistantHistory = [], assistantBusy = false, publicAssistantHistory = [], popupAssistantBusy = false;
         var workspaceTheme = localStorage.getItem("prospectnexa-workspace-theme") || "dark";
         function applyWorkspaceTheme(theme) { workspaceTheme = theme == "light" ? "light" : "dark"; $("appView").classList.toggle("workspace-light", workspaceTheme == "light"); $("themeDark").classList.toggle("active", workspaceTheme == "dark"); $("themeLight").classList.toggle("active", workspaceTheme == "light"); $("themeDark").setAttribute("aria-pressed", workspaceTheme == "dark" ? "true" : "false"); $("themeLight").setAttribute("aria-pressed", workspaceTheme == "light" ? "true" : "false"); localStorage.setItem("prospectnexa-workspace-theme", workspaceTheme) }
         async function api(path, options) { var settings = options || {}; settings.credentials = "include"; settings.headers = Object.assign({ "Content-Type": "application/json" }, settings.headers || {}); var response = await fetch(API_BASE + path, settings); if (response.status == 401 && authUser) showAuth("Your session expired. Please log in again."); return response }
@@ -1194,9 +1227,9 @@ Best regards,
         var landingPages = { "landing-features": "landingFeaturesPage", "landing-how": "landingHowPage", "landing-pricing": "landingPricingPage", "landing-faq": "landingFaqPage" };
         function hideLandingPages() { document.querySelectorAll(".landing-detail-page").forEach(function (page) { page.classList.add("hide") }) }
         function showLandingHome() { $("landing-new-main").classList.remove("hide"); hideLandingPages(); window.scrollTo(0, 0) }
-        function showLanding() { $("landingView").classList.remove("hide"); $("authView").classList.add("hide"); $("appView").classList.add("hide"); showLandingHome() }
+        function showLanding() { $("landingView").classList.remove("hide"); $("authView").classList.add("hide"); $("appView").classList.add("hide"); setAssistantWidgetMode("public"); showLandingHome() }
         function authPanelFromUrl(value) { return ({ login: "loginPanel", signup: "signupPanel", forgot: "forgotPanel", reset: "resetPanel" })[value] || "" }
-        function showAuthPanel(name, preserveHistory) { if (!preserveHistory) { var authUrl = new URL(location.href); authUrl.searchParams.delete("reset"); authUrl.searchParams.set("auth", name.replace("Panel", "").toLowerCase()); history.pushState({ auth: name }, "", authUrl.pathname + authUrl.search + authUrl.hash) } $("landingView").classList.add("hide"); $("authView").classList.remove("hide"); $("appView").classList.add("hide"); ["loginPanel", "signupPanel", "forgotPanel", "resetPanel"].forEach(function (id) { $(id).classList.toggle("hide", id != name) }); ["loginError", "signupError", "forgotError", "resetError", "forgotMessage", "resetMessage", "googleError"].forEach(function (id) { if ($(id)) $(id).textContent = "" }); if ($("forgotLocalReset")) { $("forgotLocalReset").classList.add("hide"); $("forgotLocalReset").removeAttribute("href") } }
+        function showAuthPanel(name, preserveHistory) { if (!preserveHistory) { var authUrl = new URL(location.href); authUrl.searchParams.delete("reset"); authUrl.searchParams.set("auth", name.replace("Panel", "").toLowerCase()); history.pushState({ auth: name }, "", authUrl.pathname + authUrl.search + authUrl.hash) } $("landingView").classList.add("hide"); $("authView").classList.remove("hide"); $("appView").classList.add("hide"); setAssistantWidgetMode("hidden"); ["loginPanel", "signupPanel", "forgotPanel", "resetPanel"].forEach(function (id) { $(id).classList.toggle("hide", id != name) }); ["loginError", "signupError", "forgotError", "resetError", "forgotMessage", "resetMessage", "googleError"].forEach(function (id) { if ($(id)) $(id).textContent = "" }); if ($("forgotLocalReset")) { $("forgotLocalReset").classList.add("hide"); $("forgotLocalReset").removeAttribute("href") } }
         function setButtonBusy(id, busy, label) { var button = $(id); button.disabled = busy; button.textContent = busy ? "Please wait..." : label }
         function addAssistantMessage(text, role) { var item = document.createElement("div"); item.className = "assistant-message" + (role == "user" ? " user" : ""); item.textContent = text; $("assistantMessages").appendChild(item); $("assistantMessages").scrollTop = $("assistantMessages").scrollHeight }
         function openAssistantPanel() { show(1, "assistant"); $("assistantPanel").classList.remove("hide"); $("assistantQuestion").focus(); }
@@ -1212,9 +1245,31 @@ Best regards,
             } catch (error) { addAssistantMessage(error.message || "The assistant is unavailable right now.", "assistant"); }
             finally { assistantBusy = false; $("askAssistant").disabled = false; $("askAssistant").textContent = "Ask"; }
         }
+        function setAssistantWidgetMode(mode) {
+            var launcher = $("assistantLauncher"), popup = $("assistantPopup");
+            if (!launcher || !popup) return;
+            var available = mode != "hidden";
+            launcher.classList.toggle("hide", !available);
+            if (!available) popup.classList.add("hide");
+            $("assistantPopupMode").textContent = mode == "private" ? "Workspace assistant" : "Before login";
+            $("assistantPopupNote").textContent = mode == "private" ? "Answers use the project guide. Do not share passwords, API keys, or private records." : "This public preview answers product questions. Log in for your workspace assistant.";
+        }
+        function addPopupAssistantMessage(text, role) { var item = document.createElement("div"); item.className = "assistant-popup-message" + (role == "user" ? " user" : ""); item.textContent = text; $("assistantPopupMessages").appendChild(item); $("assistantPopupMessages").scrollTop = $("assistantPopupMessages").scrollHeight }
+        async function askPopupAssistant() {
+            var question = $("assistantPopupQuestion").value.trim();
+            if (!question || popupAssistantBusy) return;
+            popupAssistantBusy = true; $("assistantPopupAsk").disabled = true; $("assistantPopupAsk").textContent = "..."; addPopupAssistantMessage(question, "user"); $("assistantPopupQuestion").value = "";
+            try {
+                var path = authUser ? "/api/assistant" : "/api/assistant/preview", body = { message: question };
+                if (authUser) body.history = publicAssistantHistory;
+                var data = await apiJSON(path, { method: "POST", body: JSON.stringify(body) });
+                addPopupAssistantMessage(data.answer || "I could not prepare an answer.", "assistant"); publicAssistantHistory.push({ role: "user", content: question }, { role: "assistant", content: data.answer || "" });
+            } catch (error) { addPopupAssistantMessage(error.message || "The assistant is unavailable right now.", "assistant"); }
+            finally { popupAssistantBusy = false; $("assistantPopupAsk").disabled = false; $("assistantPopupAsk").textContent = "Ask"; }
+        }
         function enterWorkspace(user) { $("loginSubmit").textContent = "Opening workspace..."; $("signupSubmit").textContent = "Opening workspace..."; var next = new URL(location.href).searchParams.get("next") || sessionStorage.getItem("prospectnexa-auth-next"); sessionStorage.removeItem("prospectnexa-auth-next"); location.replace(next && next.charAt(0) == "/" ? next : ((API_BASE || "") + "/?authenticated=1")) }
-        function showWorkspace(user) { authUser = user; $("landingView").classList.add("hide"); $("authView").classList.add("hide"); $("appView").classList.remove("hide"); applyWorkspaceTheme(workspaceTheme); $("userName").textContent = user.name; $("userEmail").textContent = user.email; $("topAvatar").textContent = (user.name || "P").charAt(0).toUpperCase(); if ($("adminLink")) $("adminLink").classList.toggle("hide", !["super_admin", "admin", "manager", "support"].includes(user.role)); loadSavedLeads(); loadSavedFilters(); loadLeads(); loadMetrics() }
-        function showAuth(message) { authUser = null; $("landingView").classList.add("hide"); $("appView").classList.add("hide"); $("authView").classList.remove("hide"); if (message) showAuthError("loginError", message) }
+        function showWorkspace(user) { authUser = user; $("landingView").classList.add("hide"); $("authView").classList.add("hide"); $("appView").classList.remove("hide"); setAssistantWidgetMode("private"); applyWorkspaceTheme(workspaceTheme); $("userName").textContent = user.name; $("userEmail").textContent = user.email; $("topAvatar").textContent = (user.name || "P").charAt(0).toUpperCase(); if ($("adminLink")) $("adminLink").classList.toggle("hide", !["super_admin", "admin", "manager", "support"].includes(user.role)); loadSavedLeads(); loadSavedFilters(); loadLeads(); loadMetrics() }
+        function showAuth(message) { authUser = null; $("landingView").classList.add("hide"); $("appView").classList.add("hide"); $("authView").classList.remove("hide"); setAssistantWidgetMode("hidden"); if (message) showAuthError("loginError", message) }
         var searchTimer = null, searchRequest = 0;
         function searchParams() { var map = { q: "q", fco: "company", ft: "title", fdp: "department", fsn: "seniority", fi: "industry", fz: "size", fc: "country", floc: "location", fe: "email_status", fqual: "qualification", fsource: "source" }, params = new URLSearchParams(); Object.keys(map).forEach(function (id) { var value = $(id).value; if (value) params.set(map[id], value) }); return params.toString() }
         async function serverSearch() { var requestId = ++searchRequest; $("rc").textContent = "Loading leads..."; try { var suffix = searchParams(), data = await apiJSON("/api/leads/search" + (suffix ? "?" + suffix : "")); if (requestId != searchRequest) return; D = data.leads || []; render(); $("am").textContent = D.length ? "Source, freshness, confidence, and limitations are shown for every contact." : "No leads match these filters. Try a broader search or import a customer list." } catch (error) { $("rc").textContent = "Could not load leads"; $("am").textContent = "We could not load your leads. Check the server connection and try again."; if (authUser) showAuthError("loginError", error.message) } }
@@ -1562,6 +1617,10 @@ Best regards,
         $("topAssistantButton").onclick = function () { navigateAction("assistant") };
         $("globalSearchButton").onclick = function () { navigateAction("assistant") };
         $("globalSearchButton").onkeydown = function (event) { if (event.key == "Enter" || event.key == " ") { event.preventDefault(); navigateAction("assistant") } };
+        $("assistantLauncher").onclick = function () { $("assistantPopup").classList.toggle("hide"); if (!$("assistantPopup").classList.contains("hide")) $("assistantPopupQuestion").focus(); };
+        $("assistantPopupClose").onclick = function () { $("assistantPopup").classList.add("hide"); };
+        $("assistantPopupAsk").onclick = askPopupAssistant;
+        $("assistantPopupQuestion").onkeydown = function (event) { if ((event.ctrlKey || event.metaKey) && event.key == "Enter") { event.preventDefault(); askPopupAssistant(); } };
         $("askAssistant").onclick = askProjectAssistant;
         $("assistantQuestion").onkeydown = function (event) { if ((event.ctrlKey || event.metaKey) && event.key == "Enter") { event.preventDefault(); askProjectAssistant(); } };
         $("defaultViewButton").onclick = function () { $("rs").click(); show(1); showNavToast("Default people view restored.") };
