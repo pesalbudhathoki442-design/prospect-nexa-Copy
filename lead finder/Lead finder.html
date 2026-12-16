@@ -944,6 +944,18 @@
         .landing-view .feature-card:hover, .landing-view .use-case-card:hover, .landing-view .price-card:hover { transform:translateY(-4px); border-color:#bfd1ec; box-shadow:0 23px 48px rgba(37,68,112,.12); }
         .landing-view .landing-cta { border-radius:20px; background:linear-gradient(120deg,#101f43,#273d76); box-shadow:0 20px 48px rgba(24,49,96,.2); }
         .landing-view .landing-footer { color:#77869c; }
+        #appView:not(.workspace-light) table td, #appView:not(.workspace-light) table td small { color:#d9e2f0; }
+        #appView:not(.workspace-light) table td small { color:#91a4c1; }
+        #appView.workspace-light .card, #appView.workspace-light .wrap > aside, #appView.workspace-light .wrap > section.card { background:#fff; color:#24344a; border-color:#dce4ef; }
+        #appView.workspace-light .wrap { background:#f4f7fb; }
+        #appView.workspace-light .tw { background:#fff; border-color:#dce4ef; }
+        #appView.workspace-light table td { color:#24344a!important; }
+        #appView.workspace-light table td small { color:#66758c!important; }
+        #appView.workspace-light table th { background:#f6f9fd; color:#718099!important; }
+        #appView .theme-toggle { position:fixed; top:14px; right:136px; z-index:8; width:118px; margin:0; padding:2px; border-radius:9px; box-shadow:0 8px 22px rgba(0,0,0,.14); }
+        #appView .user-box .theme-toggle button { min-height:26px; padding:4px 7px; font-size:10px; }
+        #appView.workspace-light .theme-toggle { background:#f5f8fc; }
+        #appView.workspace-light .user-box .theme-toggle button.active { background:#dbe8ff; color:#1f55ba; }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:0.01ms!important; animation-duration:0.01ms!important; } }
     </style>
 </head>
