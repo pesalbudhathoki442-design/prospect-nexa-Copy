@@ -44,3 +44,11 @@ services:
         sync: false
       - key: CRM_API_KEY
         sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: AI_MODEL
+        value: openrouter/free
+      - key: AI_TIMEOUT
+        value: "25"
