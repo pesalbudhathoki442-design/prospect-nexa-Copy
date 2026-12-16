@@ -5,6 +5,8 @@ import secrets
 import smtplib
 import sqlite3
 import unicodedata
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
@@ -32,6 +34,55 @@ DATABASE_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "leadfinder.sqlite3"))
 COOKIE_NAME = "leadfinder_token"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 JWT_DAYS = int(os.getenv("JWT_DAYS", "7"))
+AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
+AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
+AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "25"))
+
+PROJECT_ASSISTANT_KNOWLEDGE = """
+Product: ProspectNexa (LeadFinder), a B2B lead-finding workspace.
+Positioning: Find companies and decision-makers, review business contact data,
+and organize prospects into a sales workflow in one workspace.
+
+Current working features:
+- Account signup/login/logout with bcrypt password hashes and secure auth cookies.
+- Lead search with keyword, company, job title, department, seniority, industry,
+  company size, country, city/location, email status, qualification, and source filters.
+- Job-title and industry suggestions, saved filters, imported leads, duplicate detection,
+  automatic column mapping, saved lead lists, notes, pipeline stages, CSV export,
+  outreach status tracking, search history, and a Companies view.
+- Admin workspace is available to authorized admin roles at /admin. It includes users,
+  leads, companies, reports, notifications, activity logs, and settings.
+- The dashboard supports dark and light themes.
+
+Data and trust rules:
+- Demo/sample records are fictional and must be called demo data.
+- An email format check is not mailbox deliverability verification.
+- Each contact can show source, freshness/last-updated information, status,
+  confidence, permission status, and limitations.
+- Real enrichment, mailbox verification, CRM sync, email sending, calling,
+  calendar scheduling, and licensed provider search are unavailable until configured.
+- Never claim a contact is verified unless a real verification provider completed the check.
+
+Common user guidance:
+- To find leads: open People, choose filters, search, review the source/status fields,
+  select records, choose a list, and click Save selected.
+- To import: open the import action, paste or choose CSV data, review automatic mapping,
+  then import all rows. Duplicate rows are skipped and extra columns are preserved.
+- To follow up: open saved leads, add notes, update the pipeline stage, and export CSV
+  when a CRM connector is not configured.
+- To use admin: the account must have an admin role; changing the URL alone does not grant access.
+- For password reset email, SMTP must be configured on the server. Google login needs OAuth
+  credentials and a matching callback URL.
+
+Answer policy:
+- Answer in the same language as the user when possible, using short plain language.
+- Explain what is available now versus coming soon or needing configuration.
+- Do not invent pricing, testimonials, customer counts, accuracy guarantees, certifications,
+  provider coverage, or verification results.
+- Never reveal passwords, JWT secrets, API keys, .env values, private database rows,
+  or internal security details. If asked, explain that those are protected.
+""".strip()
 
 app = Flask(__name__, static_folder=str(BASE_DIR))
 app.secret_key = JWT_SECRET
@@ -184,6 +235,59 @@ def init_db():
 
 def json_error(message, status=400):
     return jsonify({"error": message}), status
+
+
+def assistant_fallback(message):
+    """Answer common product questions even when no external AI key is configured."""
+    query = " ".join(str(message or "").casefold().split())
+    if any(term in query for term in ("password", "jwt", "api key", ".env", "secret")):
+        return "I can explain the product, but I cannot show passwords, API keys, JWT secrets, .env values, or private database records."
+    if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "about the product", "how does this work")):
+        return "ProspectNexa helps you find companies and decision-makers, review contact-data quality, save useful leads, and move them through a simple follow-up pipeline."
+    if any(term in query for term in ("login", "log in", "sign up", "signup", "account", "forgot")):
+        return "Create an account with your name, email, and an 8+ character password. Then log in with that email and password. Forgot-password email requires SMTP configuration on the server."
+    if any(term in query for term in ("filter", "search", "find lead", "job title", "industry", "country", "location")):
+        return "Open People and use Keyword, Company, Job title, Department, Seniority, Industry, Company size, Country, Location, Email status, Qualification, and Source filters. You can save the current filters for later."
+    if any(term in query for term in ("import", "csv", "duplicate", "mapping", "spreadsheet")):
+        return "Use the import action to paste or choose CSV data. ProspectNexa maps standard columns automatically, keeps extra columns, and skips duplicate rows. Review the preview before importing."
+    if any(term in query for term in ("save", "list", "pipeline", "stage", "note", "follow up", "outreach")):
+        return "Select leads, choose a list name, and click Save selected. In saved leads you can add notes, update stages such as New, Contacted, Interested, Won, or Lost, and track outreach."
+    if any(term in query for term in ("export", "crm", "sync")):
+        return "Saved leads can be exported to CSV. CRM sync is not connected until an approved CRM provider and server credentials are configured."
+    if any(term in query for term in ("verify", "verification", "email status", "deliverability")):
+        return "The current email check validates format only. It does not prove mailbox deliverability. A contact is not marked Verified unless a real verification provider completes that check."
+    if any(term in query for term in ("demo", "real data", "source", "trust", "permission")):
+        return "Demo records are fictional and labeled as demo data. Contact source, freshness, status, confidence, permission status, and limitations should be reviewed before outreach."
+    if any(term in query for term in ("admin", "dashboard", "reports", "users")):
+        return "The Admin workspace is available at /admin only to authorized admin roles. It includes users, leads, companies, reports, notifications, activity logs, and settings."
+    if any(term in query for term in ("price", "pricing", "plan", "cost")):
+        return "The landing-page prices are examples only. Do not treat them as active billing plans until payment and plan limits are configured."
+    return "I can explain ProspectNexa's search, filters, imports, saved leads, pipeline, data trust rules, authentication, and admin workspace. For broader client questions, configure AI_API_KEY on the server so I can answer from the project guide."
+
+
+def assistant_provider_answer(message, history):
+    """Call an OpenAI-compatible provider without exposing its key to the browser."""
+    messages = [{"role": "system", "content": PROJECT_ASSISTANT_KNOWLEDGE}]
+    for item in history[-8:]:
+        if not isinstance(item, dict) or item.get("role") not in {"user", "assistant"}:
+            continue
+        content = str(item.get("content", "")).strip()
+        if content:
+            messages.append({"role": item["role"], "content": content[:3000]})
+    messages.append({"role": "user", "content": str(message).strip()[:4000]})
+    payload = json.dumps({"model": AI_MODEL, "messages": messages, "temperature": 0.2, "max_tokens": 700}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{AI_BASE_URL}/chat/completions",
+        data=payload,
+        headers={"Authorization": f"Bearer {AI_API_KEY}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=AI_TIMEOUT) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    answer = (((result.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+    if not answer:
+        raise ValueError("AI provider returned an empty answer")
+    return answer
 
 
 def lead_department(title):
@@ -392,6 +496,26 @@ def admin_index():
 def me():
     user = current_user()
     return jsonify({"authenticated": bool(user), "user": user_json(user) if user else None})
+
+
+@app.post("/api/assistant")
+@auth_required
+def assistant():
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()
+    if not message:
+        return json_error("Please enter a question")
+    if len(message) > 4000:
+        return json_error("Please keep the question under 4,000 characters")
+    history = data.get("history", [])
+    if not isinstance(history, list):
+        history = []
+    if AI_API_KEY:
+        try:
+            return jsonify({"answer": assistant_provider_answer(message, history), "mode": "ai", "configured": True})
+        except (OSError, ValueError, TypeError, json.JSONDecodeError, urllib.error.HTTPError, urllib.error.URLError):
+            app.logger.warning("AI provider unavailable; using project knowledge fallback", exc_info=True)
+    return jsonify({"answer": assistant_fallback(message), "mode": "project-guide", "configured": bool(AI_API_KEY)})
 
 
 @app.post("/api/auth/register")

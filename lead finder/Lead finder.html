@@ -404,6 +404,23 @@
         .ai-row { margin-top:4px; padding:12px; border:1px solid #343a31; border-radius:9px; background:#151714 }
         .ai-row input { background:#111411; border-color:#30362e }
         .ai-row .p { background:#6957de; border-color:#6957de }
+        .assistant-panel { margin:14px 0; padding:14px; border:1px solid #343a31; border-radius:12px; background:#11151d }
+        .assistant-panel.hide { display:none }
+        .assistant-panel-header { display:flex; align-items:center; gap:9px; margin-bottom:10px; color:#f2f4ed; font-size:13px }
+        .assistant-panel-header span { color:#8f99ac; font-size:11px; font-weight:500 }
+        .assistant-messages { display:grid; gap:8px; max-height:300px; overflow:auto; margin-bottom:10px }
+        .assistant-message { max-width:88%; padding:9px 11px; border:1px solid #2b3346; border-radius:10px; color:#dce5f5; background:#151d2c; font-size:13px; line-height:1.55; white-space:pre-wrap }
+        .assistant-message.user { justify-self:end; border-color:#5e52c9; color:#fff; background:#3c347c }
+        .assistant-compose { display:flex; align-items:flex-end; gap:8px }
+        .assistant-compose textarea { min-height:54px; flex:1; resize:vertical; background:#0d121b; border-color:#303a50; color:#f2f4ed; font-size:13px }
+        .assistant-compose button { width:auto; min-width:72px; padding:10px 13px }
+        .assistant-status { margin:8px 0 0; color:#7d899d; font-size:11px; line-height:1.45 }
+        #appView.workspace-light .assistant-panel { border-color:#dce4ef; background:#f6f9fd }
+        #appView.workspace-light .assistant-panel-header { color:#15263f }
+        #appView.workspace-light .assistant-panel-header span, #appView.workspace-light .assistant-status { color:#718097 }
+        #appView.workspace-light .assistant-message { border-color:#dce4ef; color:#263b57; background:#fff }
+        #appView.workspace-light .assistant-message.user { border-color:#b9b0ff; color:#2a205f; background:#eeeaff }
+        #appView.workspace-light .assistant-compose textarea { background:#fff; border-color:#ccd7e7; color:#14243b }
         table { min-width:760px }
         th, td { border-bottom-color:#2b302a; color:#e1e6dc }
         th { color:#92998f; font-size:11px; text-transform:uppercase; letter-spacing:.05em }
@@ -1051,6 +1068,14 @@
                     placeholder="✨ Describe your ideal customer: e.g. telecom companies in United Kingdom, head of sales"><button
                     class="p" id="ai">Find</button></div>
             <p class="note" id="am">Demo sample records are clearly marked. Email status is a format check only; use customer imports or a licensed provider for production outreach.</p>
+            <section class="assistant-panel hide" id="assistantPanel" aria-label="ProspectNexa project assistant">
+                <div class="assistant-panel-header"><strong>ProspectNexa Assistant</strong><span id="assistantMode">Project guide</span></div>
+                <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite">
+                    <div class="assistant-message">Ask me about LeadFinder features, filters, imports, saved leads, data status, login, admin, or how to explain the product to a client.</div>
+                </div>
+                <div class="assistant-compose"><textarea id="assistantQuestion" rows="2" placeholder="Ask a question about LeadFinder..."></textarea><button class="p" id="askAssistant" type="button">Ask</button></div>
+                <p class="assistant-status" id="assistantStatus">Answers follow the current project guide. Add an AI provider key on the server for broader client questions.</p>
+            </section>
             <div class="trust-banner"><strong>Demo data mode</strong><span>Sample records are labeled in the table. Source, freshness, confidence, and limitations are visible for every contact.</span></div>
             <div class="selection-toolbar" aria-label="Selected lead actions">
                 <div><strong>Selected leads</strong><span id="selectionCount">0 selected</span></div>
@@ -1160,6 +1185,7 @@ Best regards,
         function $(i) { return document.getElementById(i) }
         if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000" + (location.pathname || "/") + location.search + location.hash);
         var authUser = null, authBusy = false, API_BASE = "";
+        var assistantHistory = [], assistantBusy = false;
         var workspaceTheme = localStorage.getItem("prospectnexa-workspace-theme") || "dark";
         function applyWorkspaceTheme(theme) { workspaceTheme = theme == "light" ? "light" : "dark"; $("appView").classList.toggle("workspace-light", workspaceTheme == "light"); $("themeDark").classList.toggle("active", workspaceTheme == "dark"); $("themeLight").classList.toggle("active", workspaceTheme == "light"); $("themeDark").setAttribute("aria-pressed", workspaceTheme == "dark" ? "true" : "false"); $("themeLight").setAttribute("aria-pressed", workspaceTheme == "light" ? "true" : "false"); localStorage.setItem("prospectnexa-workspace-theme", workspaceTheme) }
         async function api(path, options) { var settings = options || {}; settings.credentials = "include"; settings.headers = Object.assign({ "Content-Type": "application/json" }, settings.headers || {}); var response = await fetch(API_BASE + path, settings); if (response.status == 401 && authUser) showAuth("Your session expired. Please log in again."); return response }
@@ -1172,6 +1198,20 @@ Best regards,
         function authPanelFromUrl(value) { return ({ login: "loginPanel", signup: "signupPanel", forgot: "forgotPanel", reset: "resetPanel" })[value] || "" }
         function showAuthPanel(name, preserveHistory) { if (!preserveHistory) { var authUrl = new URL(location.href); authUrl.searchParams.delete("reset"); authUrl.searchParams.set("auth", name.replace("Panel", "").toLowerCase()); history.pushState({ auth: name }, "", authUrl.pathname + authUrl.search + authUrl.hash) } $("landingView").classList.add("hide"); $("authView").classList.remove("hide"); $("appView").classList.add("hide"); ["loginPanel", "signupPanel", "forgotPanel", "resetPanel"].forEach(function (id) { $(id).classList.toggle("hide", id != name) }); ["loginError", "signupError", "forgotError", "resetError", "forgotMessage", "resetMessage", "googleError"].forEach(function (id) { if ($(id)) $(id).textContent = "" }); if ($("forgotLocalReset")) { $("forgotLocalReset").classList.add("hide"); $("forgotLocalReset").removeAttribute("href") } }
         function setButtonBusy(id, busy, label) { var button = $(id); button.disabled = busy; button.textContent = busy ? "Please wait..." : label }
+        function addAssistantMessage(text, role) { var item = document.createElement("div"); item.className = "assistant-message" + (role == "user" ? " user" : ""); item.textContent = text; $("assistantMessages").appendChild(item); $("assistantMessages").scrollTop = $("assistantMessages").scrollHeight }
+        function openAssistantPanel() { show(1, "assistant"); $("assistantPanel").classList.remove("hide"); $("assistantQuestion").focus(); }
+        async function askProjectAssistant() {
+            var question = $("assistantQuestion").value.trim();
+            if (!question || assistantBusy) return;
+            assistantBusy = true; $("askAssistant").disabled = true; $("askAssistant").textContent = "Thinking..."; addAssistantMessage(question, "user"); $("assistantQuestion").value = "";
+            try {
+                var data = await apiJSON("/api/assistant", { method: "POST", body: JSON.stringify({ message: question, history: assistantHistory }) });
+                addAssistantMessage(data.answer || "I could not prepare an answer.", "assistant"); assistantHistory.push({ role: "user", content: question }, { role: "assistant", content: data.answer || "" });
+                $("assistantMode").textContent = data.mode == "ai" ? "AI + project guide" : "Project guide";
+                $("assistantStatus").textContent = data.mode == "ai" ? "Answer grounded in the current project guide. Do not share private credentials in chat." : "Using the built-in project guide. Add AI_API_KEY on the server for broader client questions.";
+            } catch (error) { addAssistantMessage(error.message || "The assistant is unavailable right now.", "assistant"); }
+            finally { assistantBusy = false; $("askAssistant").disabled = false; $("askAssistant").textContent = "Ask"; }
+        }
         function enterWorkspace(user) { $("loginSubmit").textContent = "Opening workspace..."; $("signupSubmit").textContent = "Opening workspace..."; var next = new URL(location.href).searchParams.get("next") || sessionStorage.getItem("prospectnexa-auth-next"); sessionStorage.removeItem("prospectnexa-auth-next"); location.replace(next && next.charAt(0) == "/" ? next : ((API_BASE || "") + "/?authenticated=1")) }
         function showWorkspace(user) { authUser = user; $("landingView").classList.add("hide"); $("authView").classList.add("hide"); $("appView").classList.remove("hide"); applyWorkspaceTheme(workspaceTheme); $("userName").textContent = user.name; $("userEmail").textContent = user.email; $("topAvatar").textContent = (user.name || "P").charAt(0).toUpperCase(); if ($("adminLink")) $("adminLink").classList.toggle("hide", !["super_admin", "admin", "manager", "support"].includes(user.role)); loadSavedLeads(); loadSavedFilters(); loadLeads(); loadMetrics() }
         function showAuth(message) { authUser = null; $("landingView").classList.add("hide"); $("appView").classList.add("hide"); $("authView").classList.remove("hide"); if (message) showAuthError("loginError", message) }
@@ -1503,7 +1543,7 @@ Best regards,
                 integrations: function () { showModule("integrations"); },
                 visitors: function () { showModule("visitors"); },
                 forms: function () { showModule("forms"); },
-                assistant: function () { show(1, "assistant"); $("aq").focus(); showNavToast("Search helper is ready. Describe a company or role to apply filters."); }
+                assistant: function () { openAssistantPanel(); showNavToast("Ask the ProspectNexa Assistant about the product or your workflow."); }
             };
             (actions[action] || actions.people)();
         }
@@ -1521,6 +1561,8 @@ Best regards,
         $("topAssistantButton").onclick = function () { navigateAction("assistant") };
         $("globalSearchButton").onclick = function () { navigateAction("assistant") };
         $("globalSearchButton").onkeydown = function (event) { if (event.key == "Enter" || event.key == " ") { event.preventDefault(); navigateAction("assistant") } };
+        $("askAssistant").onclick = askProjectAssistant;
+        $("assistantQuestion").onkeydown = function (event) { if ((event.ctrlKey || event.metaKey) && event.key == "Enter") { event.preventDefault(); askProjectAssistant(); } };
         $("defaultViewButton").onclick = function () { $("rs").click(); show(1); showNavToast("Default people view restored.") };
         $("ai").onclick = function () {
             var t = $("aq").value.toLowerCase(), w = t.split(/\W+/), got = []; $("rs").onclick();

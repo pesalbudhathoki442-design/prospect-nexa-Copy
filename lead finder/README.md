@@ -45,6 +45,18 @@ The workflow supports qualify → format-check → save → export → manual ou
 
 The Companies view groups the current people results. Tasks, meetings, conversations, and calls provide basic manual follow-up guidance through saved leads; they do not create external tasks, schedule meetings, send messages, or place calls.
 
+## Project assistant
+
+After logging in, open **Ask project assistant** from the workspace navigation. It can explain the current LeadFinder workflow, filters, imports, saved leads, data-status rules, authentication, and admin workspace. Without an AI key it uses the built-in project guide. For broader client questions, add these values to the server `.env` and restart Flask:
+
+```text
+AI_API_KEY=your-server-side-key
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4o-mini
+```
+
+The key is used only by `/api/assistant`; it is never sent to the browser. Test it by logging in, opening the assistant, and asking: `How do I import CSV leads and save them into a list?`.
+
 ## Render deployment
 
 The repository includes `render.yaml` for a Python Web Service. Render should use `pip install -r requirements.txt` as the build command and `gunicorn --bind 0.0.0.0:$PORT server:app` as the start command. Set the secret values in Render Environment Variables; never commit `.env`.
