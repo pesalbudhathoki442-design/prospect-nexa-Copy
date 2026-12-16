@@ -1555,6 +1555,7 @@ Best regards,
         document.querySelectorAll("[data-nav-action]").forEach(function (button) {
             button.onclick = function () { $("navAddMenu").classList.add("hide"); navigateAction(button.dataset.navAction); };
         });
+        document.querySelectorAll('[data-nav-action="assistant"]').forEach(function (button) { button.textContent = "Ask project assistant"; });
         document.addEventListener("click", function (event) {
             if (!event.target.closest("#navAddMenu") && !event.target.closest("#navAddButton")) $("navAddMenu").classList.add("hide");
         });
