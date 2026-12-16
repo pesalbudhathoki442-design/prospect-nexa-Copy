@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: prospectnexa
+    runtime: python
+    plan: free
+    rootDir: lead finder
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT server:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_PATH
+        value: /opt/render/project/src/leadfinder.sqlite3
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: LEAD_DATA_MODE
+        value: demo
+      - key: LEAD_PROVIDER
+        sync: false
+      - key: LEAD_PROVIDER_API_KEY
+        sync: false
+      - key: CRM_PROVIDER
+        sync: false
+      - key: CRM_API_KEY
+        sync: false

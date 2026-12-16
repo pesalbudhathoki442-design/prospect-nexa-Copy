@@ -349,10 +349,14 @@
         .auth-switch button, .text-button { border:0; padding:0; background:none; color:var(--ac); font-weight:700; cursor:pointer; width:auto }
         .auth-error { min-height:18px; color:var(--bad); font-size:13px; margin:12px 0 0!important }
         .auth-success { color:var(--ok); font-size:13px; margin:12px 0 0!important }
+        .local-reset-link { display:inline-block; margin-top:10px; color:#8b7cff; font-size:13px; font-weight:700; }
+        .local-reset-link:hover { color:#b9b1ff; }
         .user-box { margin-top:auto; border-top:1px solid var(--bd); padding:16px 8px 0; color:var(--mu); font-size:12px }
         .user-box strong { display:block; color:var(--tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:9px }
+        .user-box #adminLink { display:block; margin:10px 0; color:var(--ac); font-size:12px; font-weight:700; text-decoration:none }
+        .user-box #adminLink:hover { color:#b9b1ff }
         .user-box button { width:100%; text-align:left; padding:8px 10px; font-size:13px }
-        /* Apollo-inspired authenticated workspace */
+        /* Original authenticated workspace styling */
         body { background:#111311; color:#f0f2ed }
         header { width:238px; background:#151714; border-right:1px solid #2b2e29; padding:18px 8px 16px }
         header b { padding:0 10px 20px; font-size:19px; color:#f4f5ee }
@@ -424,6 +428,11 @@
         .nav-add-menu button { display:block; width:100%; margin:2px 0; padding:9px 10px; border:0; background:transparent; color:var(--tx); text-align:left; border-radius:7px }
         .nav-add-menu button:hover { background:#211d43; transform:none }
         .nav-toast { position:fixed; z-index:50; left:258px; bottom:24px; max-width:420px; padding:12px 14px; border:1px solid var(--bd); border-radius:10px; background:var(--card); color:var(--tx); box-shadow:var(--shadow); font-size:13px }
+        .nav-module-heading { margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--bd) }
+        .nav-module-heading h1 { margin:0; color:var(--tx); font-size:22px }
+        .nav-module-heading p { margin:5px 0 0; color:var(--mu); font-size:13px }
+        .nav-module-status { margin:14px 0; padding:12px; border:1px solid var(--bd); border-radius:10px; background:var(--card); color:var(--tx); font-size:13px; line-height:1.5 }
+        .nav-module-status[data-state="unavailable"] { border-color:#8b6a36 }
         .wrap { display:grid; grid-template-columns:230px minmax(0,1fr); gap:20px; max-width:none; width:100%; min-height:calc(100vh - 56px); margin:0; padding:24px 20px }
         .wrap > aside { border:1px solid var(--bd); border-radius:16px; padding:20px; box-shadow:var(--shadow); background:var(--card); overflow:visible }
         .wrap > aside .filter-title, .wrap > aside > label, .wrap > aside > .row, .wrap > aside > button, .wrap > aside > input, .wrap > aside > select, .wrap > aside > .combo { margin-left:0; margin-right:0 }
@@ -487,6 +496,177 @@
         #appView.workspace-light .status.risky { color:#96620a; background:#fff0cf; }
         #appView.workspace-light .status.invalid { color:#c43d57; background:#fde5e9; }
         #appView.workspace-light .status.missing { color:#718099; background:#edf1f6; }
+
+        /* Authenticated dashboard presentation */
+        #appView { min-height:100vh; background:#0b1020; color:#e9eef8; }
+        #appView .workspace-topbar { display:flex; position:sticky; top:0; z-index:4; height:64px; border-bottom:1px solid #202d49; background:rgba(13,20,38,.94); backdrop-filter:blur(14px); }
+        #appView .global-search { width:min(680px,58%); height:38px; border-color:#2b3a5b; background:#101a30; color:#9eacc5; cursor:pointer; }
+        #appView .global-search:hover { border-color:#6e7df5; color:#dce5f8; }
+        #appView .topbar-actions { right:24px; }
+        #appView .credits { border-color:#2b3a5b; background:#101a30; color:#cbd7ec; }
+        #appView .assistant-pill { border:1px solid #cfd8ea; background:#f2f5fb; color:#17233b; }
+        #appView > header { background:linear-gradient(180deg,#101a30,#0d1528); border-right-color:#202d49; }
+        #appView > header b { color:#f4f7fc; }
+        #appView nav button { color:#99a8c2; }
+        #appView nav button.on, #appView nav button:hover { background:#1d2b50; color:#f4f7fc; }
+        #appView nav button.static-nav:hover { background:#172440; }
+        #appView .nav-heading { color:#657695; }
+        #appView .nav-add-button { background:#172440; border-color:#304366; color:#eef4ff; }
+        #appView .nav-add-button:hover { background:#24365d; border-color:#7183ef; }
+        #appView .nav-add-menu { background:#111d35; border-color:#304366; }
+        #appView .nav-add-menu button { color:#dbe5f5; }
+        #appView .nav-add-menu button:hover { background:#1d2b50; }
+        #appView .user-box { border-top-color:#202d49; }
+        #appView .wrap { padding:26px 28px 34px; gap:22px; background:#0b1020; }
+        #appView .wrap > aside { background:#101a30; border-color:#202d49; border-radius:18px; box-shadow:0 18px 45px rgba(0,0,0,.18); }
+        #appView .wrap > section.card { background:#101a30; border-color:#202d49; border-radius:18px; box-shadow:0 18px 45px rgba(0,0,0,.18); }
+        #appView .wrap > aside .filter-title { color:#f2f6ff; font-size:15px; font-weight:800; }
+        #appView .wrap > aside label { color:#9eacc5; }
+        #appView .wrap > aside input, #appView .wrap > aside select { background:#0d172b; border-color:#2b3a5b; color:#eef4ff; }
+        #appView .wrap > aside input:focus, #appView .wrap > aside select:focus { border-color:#7183ef; }
+        #appView .page-heading { border-bottom-color:#243453; }
+        #appView .page-heading h1 { color:#f5f7fb; font-size:28px; }
+        #appView .page-heading p { color:#8fa0bc; font-size:13px; }
+        #appView .page-heading button, #appView .people-toolbar button { background:#172440; border-color:#304366; color:#e6eefc; }
+        #appView .page-heading button:hover, #appView .people-toolbar button:hover { background:#24365d; }
+        #appView .people-toolbar input { background:#0d172b; border-color:#2b3a5b; color:#eef4ff; }
+        #appView .metric-strip { border-color:#2b3a5b; }
+        #appView .metric { border-right-color:#2b3a5b; color:#94a5c2; }
+        #appView .metric strong { color:#f1f5fb; }
+        #appView .metric.active { background:linear-gradient(135deg,#203c6b,#263a75); color:#dce8ff; }
+        #appView .quick-panel { border-color:#243453; background:#0d172b; }
+        #appView .quick-title { color:#e7eefb; }
+        #appView .quick-chip { background:#14213a; border-color:#304366; color:#cbd8ee; }
+        #appView .quick-chip:hover { background:#24365d; border-color:#7183ef; }
+        #appView .ai-row { border-color:#2b3a5b; background:#0d172b; }
+        #appView .ai-row input { background:#0a1325; border-color:#2b3a5b; }
+        #appView .trust-banner, #appView .nav-module-status { border-color:#304366; background:#121f39; color:#b5c5df; }
+        #appView .workflow-actions, #appView .outcome-strip { border-color:#243453; background:#0d172b; color:#b7c5dc; }
+        #appView table th { color:#8fa0bc; border-bottom-color:#243453; }
+        #appView table td { color:#d9e2f0; border-bottom-color:#202d49; }
+        #appView tbody tr:hover { background:#14213a; }
+        #appView .tag { background:#172743; border-color:#304366; color:#bdd0ed; }
+        #appView .status.verified { background:#163b32; color:#81dfb5; }
+        #appView .status.risky { background:#493616; color:#f5c36d; }
+        #appView .status.invalid { background:#4a202f; color:#ff9aae; }
+        #appView .status.missing { background:#202c42; color:#9eacc5; }
+        #appView .nav-toast { left:262px; background:#111d35; border-color:#304366; color:#e6eefc; }
+        #appView .workspace-topbar, #appView .page-heading, #appView .people-toolbar, #appView .metric-strip, #appView .quick-panel { display:flex; }
+        #appView .page-heading { display:flex; }
+        #appView .people-toolbar { display:flex; }
+        #appView .metric-strip { display:flex; }
+        #appView .quick-panel { display:flex; }
+
+        /* Keep all dashboard copy readable in Light mode, including secondary labels. */
+        #appView.workspace-light .workspace-topbar { background:rgba(255,255,255,.94); border-bottom-color:#dce4ef; }
+        #appView.workspace-light .global-search { background:#f6f9fd; border-color:#dce4ef; color:#718099; }
+        #appView.workspace-light .credits { background:#f6f9fd; border-color:#dce4ef; color:#4f6078; }
+        #appView.workspace-light .wrap { background:#f4f7fb; }
+        #appView.workspace-light .page-heading { border-bottom-color:#e1e8f1; }
+        #appView.workspace-light .page-heading h1, #appView.workspace-light .quick-title, #appView.workspace-light .metric strong { color:#14233c; }
+        #appView.workspace-light .page-heading p, #appView.workspace-light .people-toolbar, #appView.workspace-light .metric, #appView.workspace-light .quick-panel, #appView.workspace-light .workflow-actions, #appView.workspace-light .outcome-strip { color:#52627a; }
+        #appView.workspace-light .people-toolbar input { background:#fff; border-color:#dce4ef; color:#24344a; }
+        #appView.workspace-light .metric-strip { border-color:#dce4ef; }
+        #appView.workspace-light .metric { border-right-color:#dce4ef; }
+        #appView.workspace-light .metric.active { background:#e5efff; color:#1f55ba; }
+        #appView.workspace-light .quick-panel, #appView.workspace-light .workflow-actions, #appView.workspace-light .outcome-strip { border-color:#dce4ef; background:#f6f9fd; }
+        #appView.workspace-light .quick-title { color:#14233c; }
+        #appView.workspace-light .quick-chip { background:#fff; border-color:#dce4ef; color:#52627a; }
+        #appView.workspace-light table th { color:#718099; border-bottom-color:#e1e8f1; }
+        #appView.workspace-light table td { color:#2e415b; border-bottom-color:#e5ebf3; }
+
+        .company-insight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:4px 0 18px; }
+        .company-insight { padding:15px 16px; border:1px solid #243453; border-radius:14px; background:linear-gradient(145deg,#142441,#101a30); }
+        .company-insight span, .company-insight small { display:block; color:#91a2bf; font-size:11px; }
+        .company-insight strong { display:block; margin:4px 0 2px; color:#f4f7fc; font-size:24px; letter-spacing:-.04em; }
+        .company-filter-card { margin-bottom:18px; padding:16px; border:1px solid #243453; border-radius:15px; background:#0d172b; }
+        .company-filter-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; }
+        .company-filter-heading strong, .company-filter-heading span { display:block; }
+        .company-filter-heading strong { color:#edf3fd; font-size:14px; }
+        .company-filter-heading span { margin-top:3px; color:#8fa0bc; font-size:12px; }
+        .company-filter-heading button { width:auto; padding:7px 10px; background:#172440; border-color:#304366; color:#d9e5f7; font-size:12px; }
+        .company-filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 12px; }
+        .company-filter-grid label { margin:0; color:#9eacc5; font-size:11px; }
+        .company-filter-grid input, .company-filter-grid select { margin-top:5px; min-height:38px; background:#101d35; border-color:#2b3a5b; color:#eef4ff; }
+        .company-results-heading { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin:0 0 10px; }
+        .company-results-heading strong { color:#edf3fd; font-size:14px; }
+        .company-results-heading span { color:#8fa0bc; font-size:12px; }
+        .company-table-wrap { border:1px solid #243453; border-radius:14px; overflow:auto; }
+        .company-table-wrap table { min-width:780px; }
+        .company-table-wrap td:first-child { font-weight:750; color:#f0f5fd; }
+        .company-table-wrap td small { display:block; margin-top:3px; color:#8294b1; font-size:11px; }
+        .company-table-wrap .company-action { width:auto; padding:7px 9px; border-color:#304366; background:#172440; color:#dce8fb; font-size:11px; white-space:nowrap; }
+        .company-table-wrap .company-action:hover { background:#263a63; }
+        .company-coverage { color:#81dfb5; font-weight:700; }
+        #appView.workspace-light .company-insight-grid .company-insight { border-color:#dce4ef; background:linear-gradient(145deg,#fff,#f5f8fc); }
+        #appView.workspace-light .company-insight span, #appView.workspace-light .company-insight small { color:#718099; }
+        #appView.workspace-light .company-insight strong { color:#14233c; }
+        #appView.workspace-light .company-filter-card, #appView.workspace-light .company-table-wrap { border-color:#dce4ef; background:#f6f9fd; }
+        #appView.workspace-light .company-filter-heading strong, #appView.workspace-light .company-results-heading strong { color:#14233c; }
+        #appView.workspace-light .company-filter-heading span, #appView.workspace-light .company-results-heading span { color:#718099; }
+        #appView.workspace-light .company-filter-heading button, #appView.workspace-light .company-table-wrap .company-action { background:#fff; border-color:#dce4ef; color:#1f55ba; }
+        #appView.workspace-light .company-filter-grid label { color:#66758c; }
+        #appView.workspace-light .company-filter-grid input, #appView.workspace-light .company-filter-grid select { background:#fff; border-color:#dce4ef; color:#24344a; }
+        #appView.workspace-light .company-table-wrap td:first-child { color:#14233c; }
+        #appView.workspace-light .company-table-wrap td small { color:#718099; }
+        .auto-import-summary { display:grid; gap:5px; margin-top:10px; padding:12px 14px; border:1px solid #2f6a65; border-radius:11px; background:#102a30; color:#c6eee8; }
+        .auto-import-summary strong { color:#8fe4d8; font-size:13px; }
+        .auto-import-summary span, .auto-import-summary small { color:#a8c9c8; font-size:12px; line-height:1.5; }
+        #appView.workspace-light .auto-import-summary { border-color:#a9ddd4; background:#edfbf8; color:#244e4a; }
+        #appView.workspace-light .auto-import-summary strong { color:#14746b; }
+        #appView.workspace-light .auto-import-summary span, #appView.workspace-light .auto-import-summary small { color:#49736f; }
+        @media(max-width:760px) { .company-insight-grid, .company-filter-grid { grid-template-columns:1fr; } .company-results-heading { display:block; } .company-results-heading span { display:block; margin-top:4px; } }
+
+        /* ProspectNexa uses its own workspace frame; no Apollo-style command bar. */
+        #appView .workspace-topbar { display:none !important; }
+        #appView .wrap { min-height:100vh; }
+        #appView .workspace-kicker { display:block; margin-bottom:7px; color:#f0b86d; font-size:10px; font-weight:800; letter-spacing:.14em; }
+        .selection-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 12px; padding:11px 12px; border:1px solid #304366; border-radius:12px; background:linear-gradient(105deg,#142441,#101a30); }
+        .selection-toolbar strong, .selection-toolbar span { display:block; }
+        .selection-toolbar strong { color:#eaf2ff; font-size:13px; }
+        .selection-toolbar span { margin-top:2px; color:#91a5c4; font-size:11px; }
+        .selection-toolbar-actions { display:flex; align-items:center; gap:7px; }
+        .selection-toolbar-actions input { width:142px; min-height:34px; padding:7px 9px; background:#0d172b; border-color:#2b3a5b; color:#eef4ff; }
+        .selection-toolbar-actions button { width:auto; min-height:34px; padding:7px 10px; font-size:12px; white-space:nowrap; }
+        .selection-toolbar-actions button:disabled, .saved-toolbar button:disabled, .saved-header-actions button:disabled { cursor:not-allowed; opacity:.45; transform:none; }
+        .saved-header { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding-bottom:16px; border-bottom:1px solid #243453; }
+        .saved-header h1 { margin:0 0 3px; color:#f5f7fb; font-size:28px; letter-spacing:-.04em; }
+        .saved-header #sc { color:#8fa0bc; font-size:12px; }
+        .saved-header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+        .saved-header-actions button { width:auto; padding:8px 10px; background:#172440; border-color:#304366; color:#e6eefc; font-size:12px; }
+        .saved-header-actions #ex { background:linear-gradient(135deg,var(--ac),var(--ac-dark)); border-color:var(--ac); color:#fff; }
+        .saved-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:14px 0 12px; }
+        .saved-toolbar select, .saved-toolbar input { min-height:36px; background:#0d172b; border-color:#2b3a5b; color:#eef4ff; }
+        .saved-toolbar select { width:170px; }
+        .saved-toolbar input { width:min(360px,100%); }
+        .saved-toolbar button { width:auto; padding:8px 10px; background:#172440; border-color:#304366; color:#dbe7f8; font-size:12px; }
+        .email-drafts-panel { margin:0 0 14px; border:1px solid #243453; border-radius:12px; background:#0d172b; }
+        .email-drafts-panel summary { cursor:pointer; padding:11px 13px; color:#c9d7ec; font-size:12px; font-weight:700; }
+        .email-drafts-panel summary:hover { color:#fff; }
+        .email-drafts-content { padding:0 13px 13px; }
+        .email-drafts-content label { margin-top:4px; }
+        #appView .saved-header-actions button:hover, #appView .saved-toolbar button:hover { background:#24365d; }
+        #appView .saved-toolbar select option, #appView .company-filter-grid select option, #appView .wrap > aside select option { background:#0d172b; color:#eef4ff; }
+        #appView .combo-options { background:#101d35; border-color:#304366; box-shadow:0 18px 38px rgba(0,0,0,.32); scrollbar-color:#40557e #101d35; }
+        #appView .combo-options button { color:#dbe7f8; transition:background .16s ease,color .16s ease,padding-left .16s ease; }
+        #appView .combo-options button:hover, #appView .combo-options button:focus { background:#24365d; color:#fff; padding-left:13px; }
+        #appView.workspace-light .selection-toolbar { border-color:#dce4ef; background:linear-gradient(105deg,#f3f7ff,#fff); }
+        #appView.workspace-light .selection-toolbar strong { color:#14233c; }
+        #appView.workspace-light .selection-toolbar span { color:#718099; }
+        #appView.workspace-light .selection-toolbar-actions input, #appView.workspace-light .saved-toolbar select, #appView.workspace-light .saved-toolbar input { background:#fff; border-color:#dce4ef; color:#24344a; }
+        #appView.workspace-light .saved-header { border-bottom-color:#dce4ef; }
+        #appView.workspace-light .saved-header h1 { color:#14233c; }
+        #appView.workspace-light .saved-header #sc { color:#718099; }
+        #appView.workspace-light .saved-header-actions button, #appView.workspace-light .saved-toolbar button { background:#fff; border-color:#dce4ef; color:#1f55ba; }
+        #appView.workspace-light .saved-header-actions #ex { color:#fff; border-color:var(--ac); }
+        #appView.workspace-light .email-drafts-panel { border-color:#dce4ef; background:#f6f9fd; }
+        #appView.workspace-light .email-drafts-panel summary { color:#24344a; }
+        #appView.workspace-light .saved-toolbar select option, #appView.workspace-light .company-filter-grid select option, #appView.workspace-light .wrap > aside select option { background:#fff; color:#24344a; }
+        #appView.workspace-light .combo-options { background:#fff; border-color:#dce4ef; scrollbar-color:#b9c9e4 #fff; }
+        #appView.workspace-light .combo-options button { color:#24344a; }
+        #appView.workspace-light .combo-options button:hover, #appView.workspace-light .combo-options button:focus { background:#e9effb; color:#1f55ba; }
+        @media(max-width:760px) { .selection-toolbar, .saved-header { align-items:stretch; flex-direction:column; } .selection-toolbar-actions, .saved-header-actions { justify-content:stretch; } .selection-toolbar-actions input, .selection-toolbar-actions button, .saved-header-actions button { flex:1; width:auto; } .saved-toolbar select, .saved-toolbar input, .saved-toolbar button { width:100%; } }
+        #appView.workspace-light .workspace-kicker { color:#b36b0b; }
 
         /* Public landing page: light B2B SaaS presentation, scoped away from the app workspace. */
         .landing-view { width:calc(100% + 224px); margin-left:-224px; min-height:100vh; overflow-x:hidden; background:#f7f9fc; color:#0b1b35; color-scheme:light; font-size:17px; }
@@ -580,10 +760,17 @@
         .landing-view .faq-list details { border:1px solid #e0e7f0; border-radius:11px; background:#fff; padding:16px 18px; color:#66758c; font-size:13px; }
         .landing-view .faq-list summary { cursor:pointer; color:#132743; font-weight:750; }
         .landing-view .faq-list details p { margin:11px 0 0; color:#728198; line-height:1.65; }
-        .landing-view .landing-cta { display:flex; align-items:center; justify-content:space-between; gap:25px; margin-top:92px; padding:38px 42px; border-radius:20px; background:#0b1b35; color:#fff; }
-        .landing-view .landing-cta h2 { margin:0 0 8px; color:#fff; font-size:clamp(26px,3vw,36px); }
-        .landing-view .landing-cta p { margin:0; color:#b8c6da; font-size:14px; }
-        .landing-view .landing-cta .landing-cta-button { flex:none; padding:12px 18px; background:#2f6bff; color:#fff; text-decoration:none; border-radius:9px; font-size:13px; font-weight:800; }
+        .landing-view .landing-cta { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; margin-top:92px; padding:42px 32px; border:1px solid #dfe7f2; border-radius:20px; background:#fff; color:#132743; text-align:center; box-shadow:0 8px 22px rgba(31,55,90,.04); }
+        .landing-view .landing-cta h2 { margin:0 0 8px; color:#0b1b35; font-size:clamp(26px,3vw,36px); }
+        .landing-view .landing-cta p { margin:0; color:#66758c; font-size:14px; }
+        .landing-view .landing-cta-benefits { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 26px; }
+        .landing-view .landing-cta-benefits span { display:inline-flex; align-items:center; gap:8px; color:#394b63; font-size:13px; font-weight:650; }
+        .landing-view .landing-cta-benefits span::before { content:"✓"; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#d8f3eb; color:#16866e; font-size:12px; font-weight:900; }
+        .landing-view .landing-cta-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+        .landing-view .landing-cta-buttons button { width:auto; min-width:190px; padding:13px 22px; border-radius:9px; font-size:14px; font-weight:800; }
+        .landing-view .landing-cta-buttons .landing-cta-button { border-color:#0b3eaf; background:#0b3eaf; color:#fff; }
+        .landing-view .landing-cta-buttons .landing-cta-demo { border-color:#020a1d; background:#020a1d; color:#fff; }
+        .landing-view .landing-cta-note { color:#7c8798; font-size:12px; }
         .landing-view .landing-footer { display:block; margin-top:64px; padding-top:22px; border-top:1px solid #e0e7f0; color:#8592a5; font-size:12px; }
         .landing-view .footer-top { display:flex; align-items:center; justify-content:space-between; gap:20px; }
         .landing-view .footer-brand { color:#132743; font-weight:800; }
@@ -659,7 +846,7 @@
         .landing-view .landing-nav-actions button { padding:10px 14px; }
         @media(max-width:700px) { .landing-view .landing-new-main .landing-hero { padding:62px 4vw 43px; } .landing-view .landing-new-main .demo-results { overflow:visible; border:0; } .landing-view .landing-new-main .demo-results table, .landing-view .landing-new-main .demo-results tbody, .landing-view .landing-new-main .demo-results tr, .landing-view .landing-new-main .demo-results td { display:block; width:100%; } .landing-view .landing-new-main .demo-results thead { display:none; } .landing-view .landing-new-main .demo-results tr { margin-bottom:10px; padding:10px 12px; border:1px solid #e6ebf2; border-radius:11px; background:#fff; } .landing-view .landing-new-main .demo-results tr:last-child { margin-bottom:0; } .landing-view .landing-new-main .demo-results td { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:0; text-align:right; } .landing-view .landing-new-main .demo-results td::before { content:attr(data-label); color:#8995a7; font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; text-align:left; } .landing-view .landing-new-main .demo-results td:first-child { color:#132743; } .landing-view .landing-new-main .demo-results td:last-child { align-items:flex-start; } .landing-view .landing-new-main .demo-results td:last-child::before { padding-top:3px; } }
         @media(max-width:980px) { .landing-view .landing-links { gap:15px } .landing-view .landing-hero { grid-template-columns:1fr; gap:35px; padding-top:62px } .landing-view .demo-search-card { max-width:700px } .landing-view .trust-layout { grid-template-columns:1fr } .landing-view .use-case-grid { grid-template-columns:repeat(2,1fr) } }
-        @media(max-width:760px) { .landing-view { width:100%; margin-left:0 } .landing-view .landing-nav { height:auto; min-height:68px; flex-wrap:wrap; gap:12px 17px; padding:14px 18px } .landing-view .landing-brand { width:100%; } .landing-view .landing-links { order:3; width:100%; justify-content:space-between; gap:8px; overflow:auto; } .landing-view .landing-links a { white-space:nowrap; font-size:12px } .landing-view .landing-nav-actions { position:absolute; top:14px; right:18px; } .landing-view .landing-login { display:none } .landing-view .landing-main { padding:0 18px 60px } .landing-view .landing-hero { padding:55px 0 35px } .landing-view .landing-hero h1 { font-size:clamp(40px,13vw,58px) } .landing-view .landing-hero p { font-size:15px } .landing-view .demo-filter-grid { grid-template-columns:1fr } .landing-view .demo-search-card { padding:17px } .landing-view .landing-section { padding-top:62px } .landing-view .feature-grid, .landing-view .steps-grid, .landing-view .pricing-grid { grid-template-columns:1fr } .landing-view .trust-layout { padding:23px 18px } .landing-view .trust-grid { grid-template-columns:1fr } .landing-view .use-case-grid { grid-template-columns:1fr 1fr } .landing-view .landing-cta { display:block; padding:28px 22px; margin-top:65px } .landing-view .landing-cta-button { display:inline-block; margin-top:20px } .landing-view .footer-top { display:block } .landing-view .footer-links { margin-top:13px } }
+        @media(max-width:760px) { body { padding-left:0 } .landing-view { width:100%; margin-left:0 } .landing-view .landing-nav { height:auto; min-height:68px; flex-wrap:wrap; gap:12px 17px; padding:14px 18px } .landing-view .landing-brand { width:100%; } .landing-view .landing-links { order:3; width:100%; justify-content:space-between; gap:8px; overflow:auto; } .landing-view .landing-links a { white-space:nowrap; font-size:12px } .landing-view .landing-nav-actions { position:absolute; top:14px; right:18px; } .landing-view .landing-login { display:none } .landing-view .landing-main { padding:0 18px 60px } .landing-view .landing-hero { padding:55px 0 35px } .landing-view .landing-hero h1 { font-size:clamp(40px,13vw,58px) } .landing-view .landing-hero p { font-size:15px } .landing-view .demo-filter-grid { grid-template-columns:1fr } .landing-view .demo-search-card { padding:17px } .landing-view .landing-section { padding-top:62px } .landing-view .feature-grid, .landing-view .steps-grid, .landing-view .pricing-grid { grid-template-columns:1fr } .landing-view .trust-layout { padding:23px 18px } .landing-view .trust-grid { grid-template-columns:1fr } .landing-view .use-case-grid { grid-template-columns:1fr 1fr } .landing-view .landing-cta { display:flex; padding:28px 22px; margin-top:65px } .landing-view .landing-cta-buttons { flex-direction:column; width:100%; } .landing-view .landing-cta-buttons button { width:100%; } .landing-view .footer-top { display:block } .landing-view .footer-links { margin-top:13px } }
     </style>
 </head>
 
@@ -668,12 +855,12 @@
         <header class="landing-nav landing-new-nav">
             <div class="landing-brand landing-home-trigger" id="landingHomeLink"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>ProspectNexa</div>
             <nav class="landing-links" aria-label="Landing page navigation"><a class="landing-home-trigger" id="landingHomeNav" href="./">Home</a><a data-landing-page="landing-features" href="?view=features">Features</a><a data-landing-page="landing-how" href="?view=how">How it works</a><a data-landing-page="landing-pricing" href="?view=pricing">Pricing</a><a data-landing-page="landing-faq" href="?view=faq">FAQ</a></nav>
-            <div class="landing-nav-actions"><button class="landing-login" id="landingLoginNew">Log in</button><button class="p" id="landingSignupNew">Try the demo</button></div>
+            <div class="landing-nav-actions"><button class="landing-login" id="landingLoginNew" type="button">Log in</button><button class="p" id="landingSignupNew" type="button">Sign up</button></div>
         </header>
         <main id="landing-new-main" class="landing-main landing-new-main">
             <section class="landing-hero" aria-labelledby="landing-title">
-                <div class="hero-copy"><div class="eyebrow">Lead research for focused teams</div><h1 id="landing-title"><span class="hero-gradient-line">Find the signal worth acting on.</span><span class="hero-navy-line">Build a prospect list with context.</span></h1><p>Search by role, company and place. See the source, save the right people, and keep every follow-up in view.</p><div class="hero-pills"><span>Search by role, industry and city</span><span>See where each contact came from</span><span>Spot duplicates when you import</span><span>Save leads into your own lists</span><span>Export to CSV</span><span>Track follow-ups from New to Won</span></div><div class="hero-actions"><button class="p" id="heroStartNew">Try the demo</button><button id="heroDemoNew">See how it works</button></div><div class="hero-proof">Demo records are labeled. Your source stays visible.</div></div>
-                <div class="demo-search-card" aria-label="ProspectNexa demo search"><div class="demo-card-head"><div><strong>Build a useful list</strong><small>Start with a few filters and review the context.</small></div><span class="demo-label">Demo data</span></div><div class="demo-filter-grid"><label>Job title<input id="demoTitle" placeholder="e.g. Head of Sales"></label><label>Industry<select id="demoIndustry"><option value="">Any industry</option><option>Software</option><option>Telecom</option><option>Healthcare</option><option>Logistics</option></select></label><label>Location<input id="demoLocation" placeholder="e.g. London"></label></div><button class="p demo-search-button" id="demoSearch">Preview example leads</button><div class="demo-result-meta"><span id="demoResultCount">3 example results</span><strong>Demo data only</strong></div><div class="demo-results"><table><thead><tr><th>Person</th><th>Role</th><th>Company</th><th>Contact status</th></tr></thead><tbody id="demoRows"><tr><td>Olivia Clarke</td><td>CEO</td><td>Brightline Telecom</td><td><span class="demo-status">Format checked</span></td></tr><tr><td>Harry Patel</td><td>Head of Sales</td><td>Northway Logistics</td><td><span class="demo-status">Needs review</span></td></tr><tr><td>Amelia Evans</td><td>Marketing Manager</td><td>Greenfield Dental</td><td><span class="demo-status">Source shown</span></td></tr></tbody></table></div></div>
+                <div class="hero-copy"><div class="eyebrow">Lead research for focused teams</div><h1 id="landing-title"><span class="hero-gradient-line">Find the signal worth acting on.</span><span class="hero-navy-line">Build a prospect list with context.</span></h1><p>Search by role, company and place. See the source, save the right people, and keep every follow-up in view.</p><div class="hero-pills"><span>Search by role, industry and city</span><span>See where each contact came from</span><span>Spot duplicates when you import</span><span>Save leads into your own lists</span><span>Export to CSV</span><span>Track follow-ups from New to Won</span></div><div class="hero-actions"><button class="p" id="heroStartNew">Get Started</button><button id="heroDemoNew">See how it works</button></div><div class="hero-proof">Demo records are labeled. Your source stays visible.</div></div>
+                <div class="demo-search-card" id="demoSearchCard" aria-label="ProspectNexa demo search"><div class="demo-card-head"><div><strong>Build a useful list</strong><small>Start with a few filters and review the context.</small></div><span class="demo-label">Demo data</span></div><div class="demo-filter-grid"><label>Job title<input id="demoTitle" placeholder="e.g. Head of Sales"></label><label>Industry<select id="demoIndustry"><option value="">Any industry</option><option>Software</option><option>Telecom</option><option>Healthcare</option><option>Logistics</option></select></label><label>Location<input id="demoLocation" placeholder="e.g. London"></label></div><button class="p demo-search-button" id="demoSearch">Preview example leads</button><div class="demo-result-meta"><span id="demoResultCount">3 example results</span><strong>Demo data only</strong></div><div class="demo-results"><table><thead><tr><th>Person</th><th>Role</th><th>Company</th><th>Contact status</th></tr></thead><tbody id="demoRows"><tr><td>Olivia Clarke</td><td>CEO</td><td>Brightline Telecom</td><td><span class="demo-status">Format checked</span></td></tr><tr><td>Harry Patel</td><td>Head of Sales</td><td>Northway Logistics</td><td><span class="demo-status">Needs review</span></td></tr><tr><td>Amelia Evans</td><td>Marketing Manager</td><td>Greenfield Dental</td><td><span class="demo-status">Source shown</span></td></tr></tbody></table></div></div>
             </section>
 
             <div class="landing-proof-row" aria-label="ProspectNexa workflow highlights"><div class="landing-proof-item"><span class="proof-mark">01</span><div><strong>Start with useful filters</strong><span>Role, industry, company, seniority, and location are ready to search.</span></div></div><div class="landing-proof-item"><span class="proof-mark">02</span><div><strong>Keep the source in view</strong><span>Every demo and imported record carries context about where it came from.</span></div></div><div class="landing-proof-item"><span class="proof-mark">03</span><div><strong>Move the right leads forward</strong><span>Save, add a note, choose a stage, and export when you are ready.</span></div></div></div>
@@ -690,7 +877,12 @@
 
             <section id="landing-faq" class="landing-section" aria-labelledby="faq-title"><div class="section-heading"><h2 id="faq-title">Questions, answered.</h2><p class="section-lede">Clear expectations are part of a useful prospecting tool.</p></div><div class="faq-list"><details><summary>Is the demo data real?</summary><p>No. Demo records use fictional names and example.com-style addresses and are labeled as Demo data. Do not use them for outreach.</p></details><details><summary>What does format checked mean?</summary><p>It checks whether an email has a valid-looking shape. It does not confirm that a mailbox exists or can receive mail.</p></details><details><summary>Can I import my own leads?</summary><p>Yes. Customer-provided CSV data can be previewed, mapped, checked for duplicates, and stored with your account.</p></details><details><summary>Can I save leads into lists?</summary><p>Yes. Save selected leads into named lists, then add a pipeline stage and notes to keep the next step clear.</p></details><details><summary>Can I export my saved leads?</summary><p>Yes. CSV export includes contact fields plus source, freshness, permission context, and pipeline notes.</p></details><details><summary>When will mailbox verification and CRM sync be available?</summary><p>They are coming soon. A provider will be selected only after its data permissions, terms, and product fit are reviewed.</p></details></div></section>
 
-            <section class="landing-cta" aria-label="Try ProspectNexa"><div><h2>Make your next prospect list easier to trust.</h2><p>Preview the workflow with clearly labeled demo data.</p></div><button class="landing-cta-button" id="landingCtaNew">Try the demo</button></section>
+            <section class="landing-cta" aria-label="Get started or preview the demo">
+                <div><h2>Make your next prospect list easier to trust.</h2><p>Start with a free account or preview the workflow first.</p></div>
+                <div class="landing-cta-benefits" aria-label="Included features"><span>Search by role and company</span><span>Import your own leads</span><span>Save and export lists</span></div>
+                <div class="landing-cta-buttons"><button class="landing-cta-button" id="landingCtaStartNew">Get Started</button><button class="landing-cta-demo" id="landingCtaDemoNew">▦ &nbsp;Book Free Demo</button></div>
+                <small class="landing-cta-note">“Book Free Demo” opens the self-guided sample preview; it does not schedule a call.</small>
+            </section>
             <footer id="landing-footer" class="landing-footer"><div class="footer-top"><span class="footer-brand">ProspectNexa</span><div class="footer-links"><a href="#privacy-note">Privacy</a><a href="#terms-note">Terms</a><a href="mailto:hello@example.com">Contact</a></div></div><div class="footer-legal"><span id="privacy-note">Privacy: customer-provided records remain tied to the account that imported them.</span><span id="terms-note">Terms: use only data you are permitted to use for business outreach.</span></div></footer>
         </main>
         <section id="landingFeaturesPage" class="landing-detail-page hide" aria-labelledby="features-page-title">
@@ -769,7 +961,7 @@
                 <form id="forgotForm" class="auth-form">
                     <label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" required placeholder="you@company.com">
                     <button class="p" type="submit" id="forgotSubmit">Send reset link</button>
-                    <p id="forgotMessage" class="auth-success"></p><p id="forgotError" class="auth-error"></p>
+                    <p id="forgotMessage" class="auth-success"></p><a id="forgotLocalReset" class="local-reset-link hide" href="#">Open local reset page</a><p id="forgotError" class="auth-error"></p>
                 </form>
                 <p class="auth-switch"><button class="text-button" type="button" id="backToLogin">Back to login</button></p>
             </section>
@@ -796,37 +988,34 @@
             <button type="button" data-nav-action="create-list">▱ Create saved list</button>
         </div>
         <nav>
-            <button class="static-nav" data-nav-action="people">⌂ Home</button>
-            <button class="static-nav" data-nav-action="assistant">✦ AI Assistant</button>
-            <div class="nav-heading">Prospect and enrich <span>⌃</span></div>
-            <button id="t1" class="on">⌕ People</button>
+            <button class="static-nav" data-nav-action="home">⌂ Home</button>
+            <button class="static-nav" data-nav-action="assistant">✦ Filter recipe</button>
+            <div class="nav-heading">Workspace <span>⌃</span></div>
+            <button class="static-nav" data-nav-action="home">⌂ Overview</button>
+            <button id="t1" class="on">⌕ Find leads</button>
             <button class="static-nav" data-nav-action="companies">▤ Companies</button>
-            <button id="t2">▱ Lists <span id="cn">(0)</span></button>
-            <button class="static-nav" data-nav-action="enrichment">⌁ Data enrichment</button>
-            <div class="nav-heading">Engage <span>⌃</span></div>
-            <button class="static-nav" data-nav-action="sequences">≡ Sequences</button>
-            <button class="static-nav" data-nav-action="emails">▱ Emails</button>
-            <button class="static-nav" data-nav-action="calls">☎ Calls</button>
-            <button class="static-nav" data-nav-action="tasks">☑ Tasks</button>
-            <div class="nav-heading">Win deals <span>⌃</span></div>
+            <button id="t2">▱ Saved lists <span id="cn">(0)</span></button>
+            <div class="nav-heading">Data desk <span>⌃</span></div>
+            <button id="t3" class="static-nav">⇧ Import center</button>
+            <button class="static-nav" data-nav-action="enrichment">⌁ Data quality</button>
+            <button id="t4" class="static-nav">◷ Search history</button>
+            <div class="nav-heading">Follow-up <span>⌃</span></div>
+            <button class="static-nav" data-nav-action="sequences">≡ Follow-up plans</button>
+            <button class="static-nav" data-nav-action="emails">▱ Email drafts</button>
+            <button class="static-nav" data-nav-action="tasks">☑ Notes & tasks</button>
             <button class="static-nav" data-nav-action="meetings">▦ Meetings</button>
-            <button class="static-nav" data-nav-action="conversations">◎ Conversations</button>
-            <button class="static-nav" data-nav-action="deals">◇ Deals</button>
-            <div class="nav-heading">Tools and automation <span>⌃</span></div>
-            <button class="static-nav" data-nav-action="workflows">⚙ Workflows</button>
-            <button class="static-nav" data-nav-action="integrations">↗ Integrations</button>
-            <div class="nav-heading">Inbound <span>⌃</span></div>
-            <button class="static-nav" data-nav-action="visitors">◎ Website visitors</button>
-            <button class="static-nav" data-nav-action="forms">▣ Forms</button>
-            <button id="t3" class="static-nav">⇧ Import data</button>
-            <button id="t4" class="static-nav">◷ History</button>
+            <div class="nav-heading">Connections <span>⌃</span></div>
+            <button class="static-nav" data-nav-action="integrations">↗ Connections</button>
+            <button class="static-nav" data-nav-action="workflows">⚙ Automations</button>
+            <button class="static-nav" data-nav-action="visitors">◎ Visitor leads</button>
+            <button class="static-nav" data-nav-action="forms">▣ Form leads</button>
         </nav>
-        <div class="user-box"><strong id="userName"></strong><span id="userEmail"></span><div class="theme-toggle" role="group" aria-label="Dashboard theme"><button id="themeDark" type="button" aria-pressed="true">Dark</button><button id="themeLight" type="button" aria-pressed="false">Light</button></div><button id="logoutButton">Log out</button></div>
+        <div class="user-box"><strong id="userName"></strong><span id="userEmail"></span><a id="adminLink" class="hide" href="/admin">Open Admin Panel</a><div class="theme-toggle" role="group" aria-label="Dashboard theme"><button id="themeDark" type="button" aria-pressed="true">Dark</button><button id="themeLight" type="button" aria-pressed="false">Light</button></div><button id="logoutButton">Log out</button></div>
     </header>
 
-    <div class="workspace-topbar">
-        <div class="global-search">⌕ <span>Search or ask a question in ProspectNexa</span><kbd>⌘ K</kbd></div>
-        <div class="topbar-actions"><span class="credits">146 credits</span><button class="assistant-pill">✦ AI Assistant</button><span class="avatar" id="topAvatar">P</span></div>
+    <div class="workspace-topbar" aria-hidden="true">
+        <div class="global-search" id="globalSearchButton" role="button" tabindex="0" aria-label="Open search helper">⌕ <span>Search your workspace</span><kbd>⌘ K</kbd></div>
+        <div class="topbar-actions"><button class="assistant-pill" id="topAssistantButton" type="button">✦ Search helper</button><span class="avatar" id="topAvatar">P</span></div>
     </div>
 
     <div id="v1" class="wrap">
@@ -854,19 +1043,22 @@
             <div class="row" style="margin:12px 0 0"><button id="rs">Reset</button></div>
         </aside>
         <section class="card">
-            <div class="page-heading"><div><h1>Find people</h1><p>Build a targeted prospect list with powerful filters.</p></div><button id="quickImport">Import <span>⌄</span></button></div>
-            <div class="people-toolbar"><button>▦ Default view <span>⌄</span></button><button id="hideFilters">☷ Hide filters</button><input id="mainSearch" placeholder="⌕  Search people"></div>
+            <div class="page-heading"><div><span class="workspace-kicker">PROSPECTNEXA / DISCOVERY DESK</span><h1>Build a useful list</h1><p>Search people, compare companies, and keep the context behind every record.</p></div><button id="quickImport">Bring in your data <span>↗</span></button></div>
+            <div class="people-toolbar"><button id="defaultViewButton" type="button">Reset view</button><button id="hideFilters">Hide filters</button><input id="mainSearch" placeholder="Search across people and companies"></div>
             <div class="metric-strip"><div class="metric active"><b>Total</b><strong id="totalMetric">0</strong></div><div class="metric"><b>Net new</b><strong id="newMetric">0</strong></div><div class="metric"><b>Saved</b><strong id="savedMetric">0</strong></div></div>
-            <div class="quick-panel"><div class="quick-title">Quick filters</div><button class="quick-chip" data-filter="fe" data-value="verified">Verified emails</button><button class="quick-chip" data-filter="fdp" data-value="Sales">Sales</button><button class="quick-chip" data-filter="fsn" data-value="VP / Director">VP / Director</button><button class="quick-chip" data-filter="fc" data-value="United States">United States</button><button class="quick-chip" data-filter="fi" data-value="Telecom">Telecom</button></div>
+            <div class="quick-panel"><div class="quick-title">Suggested starts</div><button class="quick-chip" data-filter="fe" data-value="verified">Has contact email</button><button class="quick-chip" data-filter="fdp" data-value="Sales">Sales teams</button><button class="quick-chip" data-filter="fsn" data-value="VP / Director">Decision makers</button><button class="quick-chip" data-filter="fc" data-value="United States">United States</button><button class="quick-chip" data-filter="fi" data-value="Telecom">Telecom</button></div>
             <div class="row"><input id="aq" style="flex:1;min-width:200px"
                     placeholder="✨ Describe your ideal customer: e.g. telecom companies in United Kingdom, head of sales"><button
                     class="p" id="ai">Find</button></div>
             <p class="note" id="am">Demo sample records are clearly marked. Email status is a format check only; use customer imports or a licensed provider for production outreach.</p>
             <div class="trust-banner"><strong>Demo data mode</strong><span>Sample records are labeled in the table. Source, freshness, confidence, and limitations are visible for every contact.</span></div>
-            <div class="workflow-actions"><span>Selected lead actions</span><button id="qualifySelected">Qualify</button><button id="enrichSelected">Enrich</button><button id="verifySelected">Verify</button></div>
+            <div class="selection-toolbar" aria-label="Selected lead actions">
+                <div><strong>Selected leads</strong><span id="selectionCount">0 selected</span></div>
+                <div class="selection-toolbar-actions"><input id="topListName" value="My list" aria-label="Saved list name"><button class="p" id="saveSelectedTop" type="button" disabled>Save selected</button><button id="clearSelection" type="button" disabled>Clear selection</button></div>
+            </div>
+            <div class="workflow-actions"><span>Selected lead actions</span><button id="qualifySelected">Qualify</button><button id="enrichSelected" type="button" disabled title="Connect a licensed enrichment provider first">Enrich (provider needed)</button><button id="verifySelected">Verify format</button></div>
             <div class="outcome-strip"><span>Saved <b id="metricSaved">0</b></span><span>Qualified <b id="metricQualified">0</b></span><span>Format checked <b id="metricFormatChecked">0</b></span><span>Source coverage <b id="metricCoverage">0%</b></span><span>Searches <b id="metricSearches">0</b></span><span>Exports <b id="metricExports">0</b></span></div>
-            <div class="row"><span id="rc"></span><input id="ln" value="My list" style="width:140px"><button class="p"
-                    id="sv">Save selected</button></div>
+            <div class="row"><span id="rc"></span></div>
             <div class="tw">
                 <table>
                     <thead>
@@ -893,20 +1085,21 @@
 
     <div id="v2" class="wrap hide" style="grid-template-columns:1fr">
         <section class="card">
-            <div class="row"><span id="sc"></span><button id="ex">Export CSV</button><button id="syncCrm">Sync to CRM</button><button id="cl">Clear</button></div>
-            <label>Email template (use {first} and {company})</label><textarea id="tp" style="min-height:120px">Hi {first},
+            <div class="saved-header"><div><span class="workspace-kicker">PROSPECTNEXA / SAVED WORK</span><h1>Saved leads</h1><span id="sc"></span></div><div class="saved-header-actions"><button id="savedExportSelected" type="button" disabled>Export selected</button><button id="ex" type="button">Export all CSV</button><button id="syncCrm">Sync to CRM</button><button id="cl">Clear saved</button></div></div>
+            <div class="saved-toolbar"><select id="savedListFilter" aria-label="Filter saved leads by list"><option value="">All saved lists</option></select><input id="savedSearch" placeholder="Search saved people, companies, titles..."><span id="savedVisibleCount">0 visible</span><button id="savedSelectAll" type="button">Select visible</button><button id="savedClearSelection" type="button" disabled>Clear selection</button></div>
+            <details class="email-drafts-panel"><summary>Email drafts (optional)</summary><div class="email-drafts-content"><label>Email template (use {first} and {company})</label><textarea id="tp" style="min-height:120px">Hi {first},
 
 I came across {company} and thought our service could help your team. Would you be open to a quick 10-minute call this week?
 
 Best regards,
 [Your name]</textarea>
-            <div class="row" style="margin-top:8px"><button class="p" id="gm">Generate emails for saved leads</button>
-            </div><textarea id="out" class="hide" readonly></textarea>
+            <div class="row" style="margin-top:8px"><button class="p" id="gm">Generate drafts for saved leads</button></div><textarea id="out" class="hide" readonly></textarea></div></details>
             <div class="row outreach-row"><span>Track outreach for saved leads</span><select id="outreachStatus" style="width:160px"><option>Not contacted</option><option>Contacted</option><option>Replied</option><option>Meeting booked</option></select><button id="markSavedOutreach">Update status</button></div>
             <div class="tw">
                 <table>
                     <thead>
                         <tr>
+                            <th><input type="checkbox" id="allSaved" aria-label="Select all visible saved leads"></th>
                             <th>List</th>
                             <th>Person</th>
                             <th>Company</th>
@@ -924,16 +1117,16 @@ Best regards,
 
     <div id="v3" class="wrap hide" style="grid-template-columns:1fr">
         <section class="card">
-            <p class="note">Import a customer-provided CSV or paste rows from Google Sheets. Map your columns before importing. Required fields are name and company; email, source, permission, and other fields are retained when provided.</p>
+            <p class="note">Import a customer-provided CSV or paste rows from Google Sheets. ProspectNexa maps common headers automatically and keeps every column. Name and company are used when available; rows with other contact data are still retained. Large files are imported in batches and duplicates are skipped.</p>
             <div class="row"><input id="csvFile" type="file" accept=".csv,text/csv"><button id="ib" class="p">Preview import</button><button id="rd">Clear imported leads</button><span id="im"></span></div>
             <textarea id="imp"
                 placeholder="Paste CSV with a header row, for example: name,title,company,industry,size,country,email,source,source_url,permission_status"></textarea>
             <div id="mappingPanel" class="mapping-panel hide">
-                <strong>Map columns</strong>
+                <strong>Automatic column check</strong>
                 <div id="mappingFields" class="mapping-grid"></div>
                 <p id="duplicateSummary" class="import-summary"></p>
                 <div class="import-preview tw"><table><thead><tr id="previewHeader"></tr></thead><tbody id="previewBody"></tbody></table></div>
-                <div class="row" style="margin-top:10px"><button id="importMapped" class="p">Import mapped rows</button><span id="mappingMessage"></span></div>
+                <div class="row" style="margin-top:10px"><button id="importMapped" class="p">Import all rows</button><span id="mappingMessage"></span></div>
             </div>
         </section>
     </div>
@@ -946,11 +1139,26 @@ Best regards,
         </section>
     </div>
 
+    <div id="v5" class="wrap hide" style="grid-template-columns:1fr">
+        <section class="card" aria-labelledby="navPageTitle">
+            <div class="nav-module-heading"><h1 id="navPageTitle"></h1><p id="navPageDescription"></p></div>
+            <div id="navPageStatus" class="nav-module-status" role="status"></div>
+            <p id="navPageSummary" class="note"></p>
+            <div id="navPageActions" class="row"></div>
+            <div id="companiesView" class="hide">
+                <div class="company-insight-grid"><div class="company-insight"><span>Companies</span><strong id="companyCount">0</strong><small>Matching this view</small></div><div class="company-insight"><span>People</span><strong id="companyPeopleCount">0</strong><small>Across matching companies</small></div><div class="company-insight"><span>Contact coverage</span><strong id="companyEmailCoverage">0%</strong><small>Records with an email</small></div></div>
+                <div class="company-filter-card"><div class="company-filter-heading"><div><strong>Refine companies</strong><span>Company filters are separate from People search.</span></div><button id="resetCompanyFilters" type="button">Reset</button></div><div class="company-filter-grid"><label>Company name<input id="companySearch" placeholder="Search company names..."></label><label>Industry<select id="companyIndustry"><option value="">All industries</option></select></label><label>Market / location<select id="companyLocation"><option value="">All locations</option></select></label><label>Company size<select id="companySize"><option value="">All sizes</option></select></label><label>People in result<select id="companyPeopleFilter"><option value="">Any size</option><option value="1">1+ people</option><option value="3">3+ people</option><option value="5">5+ people</option></select></label><label>Sort by<select id="companySort"><option value="people-desc">Most people</option><option value="company-asc">Company name</option><option value="industry-asc">Industry</option><option value="coverage-desc">Contact coverage</option></select></label></div></div>
+                <div class="company-results-heading"><strong id="companyResultsLabel">Company results</strong><span>Click a company to see its people in the People view.</span></div>
+                <div class="tw company-table-wrap"><table><thead><tr><th>Company</th><th>Industry</th><th>Markets</th><th>People</th><th>Email coverage</th><th>Action</th></tr></thead><tbody id="companyRows"></tbody></table></div>
+            </div>
+        </section>
+    </div>
+
     </div>
 
     <script>
         function $(i) { return document.getElementById(i) }
-        if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000/");
+        if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000" + (location.pathname || "/") + location.search + location.hash);
         var authUser = null, authBusy = false, API_BASE = "";
         var workspaceTheme = localStorage.getItem("prospectnexa-workspace-theme") || "dark";
         function applyWorkspaceTheme(theme) { workspaceTheme = theme == "light" ? "light" : "dark"; $("appView").classList.toggle("workspace-light", workspaceTheme == "light"); $("themeDark").classList.toggle("active", workspaceTheme == "dark"); $("themeLight").classList.toggle("active", workspaceTheme == "light"); $("themeDark").setAttribute("aria-pressed", workspaceTheme == "dark" ? "true" : "false"); $("themeLight").setAttribute("aria-pressed", workspaceTheme == "light" ? "true" : "false"); localStorage.setItem("prospectnexa-workspace-theme", workspaceTheme) }
@@ -962,10 +1170,10 @@ Best regards,
         function showLandingHome() { $("landing-new-main").classList.remove("hide"); hideLandingPages(); window.scrollTo(0, 0) }
         function showLanding() { $("landingView").classList.remove("hide"); $("authView").classList.add("hide"); $("appView").classList.add("hide"); showLandingHome() }
         function authPanelFromUrl(value) { return ({ login: "loginPanel", signup: "signupPanel", forgot: "forgotPanel", reset: "resetPanel" })[value] || "" }
-        function showAuthPanel(name, preserveHistory) { if (!preserveHistory) { var authUrl = new URL(location.href); authUrl.searchParams.delete("reset"); authUrl.searchParams.set("auth", name.replace("Panel", "").toLowerCase()); history.pushState({ auth: name }, "", authUrl.pathname + authUrl.search + authUrl.hash) } $("landingView").classList.add("hide"); $("authView").classList.remove("hide"); $("appView").classList.add("hide"); ["loginPanel", "signupPanel", "forgotPanel", "resetPanel"].forEach(function (id) { $(id).classList.toggle("hide", id != name) }); ["loginError", "signupError", "forgotError", "resetError", "forgotMessage", "resetMessage", "googleError"].forEach(function (id) { if ($(id)) $(id).textContent = "" }) }
+        function showAuthPanel(name, preserveHistory) { if (!preserveHistory) { var authUrl = new URL(location.href); authUrl.searchParams.delete("reset"); authUrl.searchParams.set("auth", name.replace("Panel", "").toLowerCase()); history.pushState({ auth: name }, "", authUrl.pathname + authUrl.search + authUrl.hash) } $("landingView").classList.add("hide"); $("authView").classList.remove("hide"); $("appView").classList.add("hide"); ["loginPanel", "signupPanel", "forgotPanel", "resetPanel"].forEach(function (id) { $(id).classList.toggle("hide", id != name) }); ["loginError", "signupError", "forgotError", "resetError", "forgotMessage", "resetMessage", "googleError"].forEach(function (id) { if ($(id)) $(id).textContent = "" }); if ($("forgotLocalReset")) { $("forgotLocalReset").classList.add("hide"); $("forgotLocalReset").removeAttribute("href") } }
         function setButtonBusy(id, busy, label) { var button = $(id); button.disabled = busy; button.textContent = busy ? "Please wait..." : label }
-        function enterWorkspace(user) { $("loginSubmit").textContent = "Opening workspace..."; $("signupSubmit").textContent = "Opening workspace..."; location.replace((API_BASE || "") + "/?authenticated=1") }
-        function showWorkspace(user) { authUser = user; $("landingView").classList.add("hide"); $("authView").classList.add("hide"); $("appView").classList.remove("hide"); applyWorkspaceTheme(workspaceTheme); $("userName").textContent = user.name; $("userEmail").textContent = user.email; $("topAvatar").textContent = (user.name || "P").charAt(0).toUpperCase(); loadSavedLeads(); loadSavedFilters(); loadLeads(); loadMetrics() }
+        function enterWorkspace(user) { $("loginSubmit").textContent = "Opening workspace..."; $("signupSubmit").textContent = "Opening workspace..."; var next = new URL(location.href).searchParams.get("next") || sessionStorage.getItem("prospectnexa-auth-next"); sessionStorage.removeItem("prospectnexa-auth-next"); location.replace(next && next.charAt(0) == "/" ? next : ((API_BASE || "") + "/?authenticated=1")) }
+        function showWorkspace(user) { authUser = user; $("landingView").classList.add("hide"); $("authView").classList.add("hide"); $("appView").classList.remove("hide"); applyWorkspaceTheme(workspaceTheme); $("userName").textContent = user.name; $("userEmail").textContent = user.email; $("topAvatar").textContent = (user.name || "P").charAt(0).toUpperCase(); if ($("adminLink")) $("adminLink").classList.toggle("hide", !["super_admin", "admin", "manager", "support"].includes(user.role)); loadSavedLeads(); loadSavedFilters(); loadLeads(); loadMetrics() }
         function showAuth(message) { authUser = null; $("landingView").classList.add("hide"); $("appView").classList.add("hide"); $("authView").classList.remove("hide"); if (message) showAuthError("loginError", message) }
         var searchTimer = null, searchRequest = 0;
         function searchParams() { var map = { q: "q", fco: "company", ft: "title", fdp: "department", fsn: "seniority", fi: "industry", fz: "size", fc: "country", floc: "location", fe: "email_status", fqual: "qualification", fsource: "source" }, params = new URLSearchParams(); Object.keys(map).forEach(function (id) { var value = $(id).value; if (value) params.set(map[id], value) }); return params.toString() }
@@ -975,7 +1183,7 @@ Best regards,
         async function loadSavedLeads() { $("sc").textContent = "Loading saved leads..."; try { var data = await apiJSON("/api/leads/saved"); S = data.leads || []; render() } catch (error) { $("sc").textContent = "Could not load saved leads"; if (authUser) showAuthError("loginError", error.message) } }
         var remoteFilters = [];
         async function loadSavedFilters() { try { var data = await apiJSON("/api/filters"); remoteFilters = data.filters || []; renderSavedFilters() } catch (error) { remoteFilters = [] } }
-        function authFormError(id, error) { var message = error && error.message ? error.message : "Unable to complete this request"; if (message == "Failed to fetch" || message == "NetworkError when attempting to fetch resource.") message = "Cannot connect to ProspectNexa. Start the Flask server with 'python server.py', then open http://127.0.0.1:5000/."; showAuthError(id, message) }
+        function authFormError(id, error) { var message = error && error.message ? error.message : "Unable to complete this request"; if (message == "Failed to fetch" || message == "NetworkError when attempting to fetch resource.") message = location.hostname == "127.0.0.1" || location.hostname == "localhost" ? "Cannot connect to ProspectNexa. Start the Flask server with 'python server.py', then open http://127.0.0.1:5000/." : "Cannot connect to ProspectNexa. Check that the website server is running, then try again."; showAuthError(id, message) }
         $("landingLogin").onclick = function () { showAuthPanel("loginPanel"); window.scrollTo(0, 0) };
         $("landingSignup").onclick = function () { showAuthPanel("signupPanel"); window.scrollTo(0, 0) };
         $("heroStart").onclick = function () { showAuthPanel("signupPanel"); window.scrollTo(0, 0) };
@@ -987,8 +1195,10 @@ Best regards,
         function openLandingPage(id, preserveHistory) { var pageId = landingPages[id] || id, page = $(pageId); if (!page) return; $("landing-new-main").classList.add("hide"); hideLandingPages(); page.classList.remove("hide"); if (!preserveHistory) history.pushState({ landingPage: id }, "", location.pathname + "?view=" + id.replace("landing-", "")); window.scrollTo(0, 0) }
         function scrollLandingTo(id) { openLandingPage(id, false) }
         $("heroDemoNew").onclick = function () { scrollLandingTo("landing-how") };
+        function scrollToDemoPreview() { $("demoSearchCard").scrollIntoView({ behavior: "smooth", block: "center" }); $("demoTitle").focus({ preventScroll: true }) }
         document.querySelectorAll(".landing-new-nav a[data-landing-page]").forEach(function (link) { link.onclick = function (event) { event.preventDefault(); scrollLandingTo(link.getAttribute("data-landing-page")); } });
-        $("landingCtaNew").onclick = function () { showAuthPanel("signupPanel"); window.scrollTo(0, 0) };
+        $("landingCtaStartNew").onclick = function () { showAuthPanel("signupPanel"); window.scrollTo(0, 0) };
+        $("landingCtaDemoNew").onclick = scrollToDemoPreview;
         $("authHomeButton").onclick = function () { history.replaceState({}, "", location.pathname); showLanding(); window.scrollTo(0, 0) };
         document.querySelectorAll(".landing-home-link, .landing-home-trigger").forEach(function (link) { link.onclick = function (event) { if (event) event.preventDefault(); history.replaceState({}, "", location.pathname); showLanding() } });
         document.querySelectorAll(".landing-detail-try").forEach(function (button) { button.onclick = function () { showAuthPanel("signupPanel"); window.scrollTo(0, 0) } });
@@ -1005,7 +1215,7 @@ Best regards,
         $("googleButton").onclick = async function () { try { var config = await apiJSON("/api/auth/google/config"); if (!config.enabled) { $("googleError").textContent = "Google login is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env first."; return } location.href = API_BASE + "/api/auth/google/start" } catch (error) { authFormError("googleError", error) } };
         $("loginForm").onsubmit = async function (event) { event.preventDefault(); if (authBusy) return; authBusy = true; setButtonBusy("loginSubmit", true, "Log in"); try { var data = await apiJSON("/api/auth/login", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value, password: $("loginPassword").value }) }); enterWorkspace(data.user) } catch (error) { authFormError("loginError", error) } finally { authBusy = false; setButtonBusy("loginSubmit", false, "Log in") } };
         $("signupForm").onsubmit = async function (event) { event.preventDefault(); if (authBusy) return; authBusy = true; setButtonBusy("signupSubmit", true, "Create account"); try { var data = await apiJSON("/api/auth/register", { method: "POST", body: JSON.stringify({ name: $("signupName").value, email: $("signupEmail").value, password: $("signupPassword").value, confirm_password: $("signupConfirm").value }) }); enterWorkspace(data.user) } catch (error) { authFormError("signupError", error) } finally { authBusy = false; setButtonBusy("signupSubmit", false, "Create account") } };
-        $("forgotForm").onsubmit = async function (event) { event.preventDefault(); setButtonBusy("forgotSubmit", true, "Send reset link"); try { var data = await apiJSON("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: $("forgotEmail").value }) }); $("forgotMessage").textContent = data.message } catch (error) { authFormError("forgotError", error) } finally { setButtonBusy("forgotSubmit", false, "Send reset link") } };
+        $("forgotForm").onsubmit = async function (event) { event.preventDefault(); $("forgotLocalReset").classList.add("hide"); $("forgotLocalReset").removeAttribute("href"); setButtonBusy("forgotSubmit", true, "Send reset link"); try { var data = await apiJSON("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: $("forgotEmail").value }) }); $("forgotMessage").textContent = data.message; if (data.reset_url) { $("forgotLocalReset").href = data.reset_url; $("forgotLocalReset").classList.remove("hide") } } catch (error) { authFormError("forgotError", error) } finally { setButtonBusy("forgotSubmit", false, "Send reset link") } };
         $("resetForm").onsubmit = async function (event) { event.preventDefault(); if ($("resetPassword").value != $("resetConfirm").value) { showAuthError("resetError", "Passwords do not match"); return } setButtonBusy("resetSubmit", true, "Update password"); try { var token = new URLSearchParams(location.search).get("reset") || ""; var data = await apiJSON("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token: token, password: $("resetPassword").value }) }); $("resetMessage").textContent = data.message; setTimeout(function () { history.replaceState({}, "", location.pathname); showAuthPanel("loginPanel") }, 900) } catch (error) { authFormError("resetError", error) } finally { setButtonBusy("resetSubmit", false, "Update password") } };
         $("themeDark").onclick = function () { applyWorkspaceTheme("dark") };
         $("themeLight").onclick = function () { applyWorkspaceTheme("light") };
@@ -1024,8 +1234,9 @@ Best regards,
         var titlePrefixes = ["Senior", "Junior", "Lead", "Head of", "Director of", "Manager", "VP of"];
         var titleCatalog = TI.concat(titleRoots); titleRoots.forEach(function (r) { titlePrefixes.forEach(function (p) { titleCatalog.push(p + " " + r) }) });
         titleCatalog = titleCatalog.filter(function (v, i, a) { return a.indexOf(v) == i }).sort();
+        var countryCatalog = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Cote d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split("|");
         function sample() { var a = []; for (var i = 0; i < 36; i++) { var c = CO[i % CO.length], f = FN[(i * 5) % 12], l = LN[(i * 7 + 3) % 12]; a.push({ n: f + " " + l, t: TI[(i * 3) % TI.length], co: c[0], ind: c[1], sz: c[2], ctry: c[3], loc: c[4], em: (i % 4 == 3) ? "" : (f + "." + l).toLowerCase() + "@" + c[0].toLowerCase().replace(/[^a-z]/g, "") + ".example" }) } return a }
-        var D = sample(), S = [], importHeaders = [], importRows = [], importFields = [
+        var D = sample(), S = [], importHeaders = [], importRows = [], importMapping = {}, importFirstNameIndex = -1, importLastNameIndex = -1, importFields = [
             { key: "n", label: "Name", match: /^(name|full.?name|person|contact)$/i },
             { key: "t", label: "Job title", match: /(title|job|role|position)/i },
             { key: "co", label: "Company", match: /(company|organization|organisation|account)/i },
@@ -1041,12 +1252,12 @@ Best regards,
         ];
         function persist() { if ($("sb")) renderSavedPipelineTable() }
         function uniq(k) { var o = []; D.forEach(function (d) { if (d[k] && o.indexOf(d[k]) < 0) o.push(d[k]) }); return o.sort() }
-        function catalogFor(k) { return (k == "ind" ? industryCatalog : (k == "t" ? titleCatalog : uniq(k))).concat(uniq(k)).filter(function (v, i, a) { return a.indexOf(v) == i }).sort() }
-        function comboValues(id) { if (id == "fi") return catalogFor("ind"); if (id == "ft") return catalogFor("t"); return titleCatalog.concat(uniq("n")).concat(uniq("co")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort() }
+        function catalogFor(k) { var base = k == "ind" ? industryCatalog : (k == "t" ? titleCatalog : (k == "ctry" ? countryCatalog : uniq(k))); return base.concat(uniq(k)).filter(function (v, i, a) { return a.indexOf(v) == i }).sort() }
+        function comboValues(id) { if (id == "fi") return catalogFor("ind"); if (id == "ft") return catalogFor("t"); return titleCatalog.concat(industryCatalog).concat(countryCatalog).concat(uniq("n")).concat(uniq("co")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort() }
         function renderComboOptions(id, open) { var box = $(id + "Options"), query = ($(id).value || "").toLowerCase(), values = comboValues(id), matches = values.filter(function (v) { return !query || v.toLowerCase().indexOf(query) >= 0 }).slice(0, 60); box.innerHTML = matches.length ? matches.map(function (v) { return '<button type="button" data-value="' + esc(v) + '">' + esc(v) + '</button>' }).join("") : '<div class="combo-empty">No matching options</div>'; if (open) box.classList.add("open") }
         function fill(id, k, label) { if (id == "fi" || id == "ft") { renderComboOptions(id, false); return } var c = $(id).value, values = catalogFor(k); $(id).innerHTML = '<option value="">' + label + '</option>' + values.map(function (v) { return '<option>' + esc(v) + '</option>' }).join(""); $(id).value = c }
-        function renderSuggestions() { var companies = uniq("co"), locations = uniq("loc").concat(uniq("ctry")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort(), keywords = titleCatalog.concat(companies).concat(uniq("n")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort(); $("companySuggestions").innerHTML = companies.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join(""); $("locationSuggestions").innerHTML = locations.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join(""); $("keywordSuggestions").innerHTML = keywords.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join("") }
-        var sel = {};
+        function renderSuggestions() { var companies = uniq("co"), locations = countryCatalog.concat(uniq("loc")).concat(uniq("ctry")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort(), keywords = titleCatalog.concat(industryCatalog).concat(countryCatalog).concat(companies).concat(uniq("n")).filter(function (v, i, a) { return a.indexOf(v) == i }).sort(); $("companySuggestions").innerHTML = companies.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join(""); $("locationSuggestions").innerHTML = locations.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join(""); $("keywordSuggestions").innerHTML = keywords.map(function (v) { return '<option value="' + esc(v) + '"></option>' }).join("") }
+        var sel = {}, savedSelected = {}, savedListFilter = "", savedQuery = "";
         function emailStatus(email) { if (!email) return "missing"; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "verified" : "invalid" }
         function department(title) { var t = (title || "").toLowerCase(); if (/sales|business development|account/.test(t)) return "Sales"; if (/marketing|growth|brand/.test(t)) return "Marketing"; if (/operation|admin|logistics/.test(t)) return "Operations"; if (/it|technical|software|engineer/.test(t)) return "IT"; if (/support|success|customer/.test(t)) return "Customer Success"; return "Executive" }
         function seniority(title) { var t = (title || "").toLowerCase(); if (/ceo|founder|chief|owner/.test(t)) return "C-level"; if (/vp|vice president|director|head/.test(t)) return "VP / Director"; if (/manager|lead/.test(t)) return "Manager"; return "Individual contributor" }
@@ -1059,14 +1270,34 @@ Best regards,
         $("delf").onclick = async function () { var id = Number($("fsaved").value); if (!id) return; try { await apiJSON("/api/filters/" + id, { method: "DELETE" }); await loadSavedFilters() } catch (error) { alert(error.message) } }
         function statusBadge(email) { var s = emailStatus(email), labels = { verified: "✓ Verified", risky: "! Risky", invalid: "× Invalid", missing: "— No email" }; return '<span class="status ' + s + '">' + labels[s] + '</span>' + (email ? '<small>' + esc(email) + '</small>' : '') }
         function formatStatusBadge(lead) { var s = lead.email_status || emailStatus(lead.em), labels = { format_checked: "✓ Format checked", verified: "✓ Format checked", invalid_format: "× Invalid format", invalid: "× Invalid format", missing: "— No email" }; return '<span class="status ' + (s == "format_checked" || s == "verified" ? "verified" : (s == "missing" ? "missing" : "invalid")) + '">' + (labels[s] || "? Unknown") + '</span>' + (lead.em ? '<small>' + esc(lead.em) + '</small>' : '') }
-        function qualityBadge(lead) { var status = lead.verification_status || "Unknown", lower = status.toLowerCase(), cls = lower.indexOf("invalid") >= 0 ? "invalid" : (lower.indexOf("format") >= 0 ? "verified" : "risky"); return '<span class="status ' + cls + '" title="' + esc(lead.limitations || "No limitation details") + '">' + esc(status) + '</span><small>' + esc(lead.source || "Unknown source") + ' · ' + esc(lead.last_updated || "No date") + ' · ' + esc(lead.confidence || "Unknown") + ' confidence</small>' }
+        function qualityBadge(lead) { var status = lead.verification_status || "Unknown", lower = status.toLowerCase(), cls = lower.indexOf("invalid") >= 0 ? "invalid" : (lower.indexOf("format") >= 0 ? "verified" : "risky"), customCount = Object.keys(lead.custom_fields || {}).length; return '<span class="status ' + cls + '" title="' + esc(lead.limitations || "No limitation details") + '">' + esc(status) + '</span><small>' + esc(lead.source || "Unknown source") + ' · ' + esc(lead.last_updated || "No date") + ' · ' + esc(lead.confidence || "Unknown") + ' confidence' + (customCount ? ' · ' + customCount + ' imported fields' : '') + '</small>' }
         function res() { var q = $("q").value.toLowerCase(), co = $("fco").value.toLowerCase(), loc = $("floc").value.toLowerCase(); return D.map(function (d, i) { d.i = i; return d }).filter(function (d) { return (!q || (d.n + d.co + d.t + d.ind + d.ctry + (d.loc || "")).toLowerCase().indexOf(q) >= 0) && (!co || d.co.toLowerCase().indexOf(co) >= 0) && (!$("ft").value || d.t == $("ft").value) && (!$("fdp").value || department(d.t) == $("fdp").value) && (!$("fsn").value || seniority(d.t) == $("fsn").value) && (!$("fi").value || d.ind == $("fi").value) && (!$("fz").value || d.sz == $("fz").value) && (!$("fc").value || d.ctry == $("fc").value) && (!loc || ((d.loc || "") + " " + d.ctry).toLowerCase().indexOf(loc) >= 0) && (!$('fe').value || emailStatus(d.em) == $('fe').value) && (!$('fqual').value || (d.qualification_status || '').toLowerCase() == $('fqual').value) && (!$('fsource').value || (d.source || '').toLowerCase() == $('fsource').value) }) }
+        res = function () { var q = $("q").value.toLowerCase(), co = $("fco").value.toLowerCase(), title = $("ft").value.toLowerCase(), industry = $("fi").value.toLowerCase(), size = $("fz").value.toLowerCase(), country = $("fc").value.toLowerCase(), loc = $("floc").value.toLowerCase(); return D.map(function (d, i) { d.i = i; return d }).filter(function (d) { var custom = Object.keys(d.custom_fields || {}).map(function (key) { return d.custom_fields[key] }).join(' '); return (!q || (d.n + d.co + d.t + d.ind + d.ctry + (d.loc || '') + ' ' + custom).toLowerCase().indexOf(q) >= 0) && (!co || d.co.toLowerCase().indexOf(co) >= 0) && (!title || d.t.toLowerCase().indexOf(title) >= 0) && (!$("fdp").value || department(d.t) == $("fdp").value) && (!$("fsn").value || seniority(d.t) == $("fsn").value) && (!industry || d.ind.toLowerCase().indexOf(industry) >= 0) && (!size || d.sz.toLowerCase() == size) && (!country || d.ctry.toLowerCase() == country) && (!loc || ((d.loc || '') + ' ' + d.ctry).toLowerCase().indexOf(loc) >= 0) && (!$('fe').value || emailStatus(d.em) == $('fe').value) && (!$('fqual').value || (d.qualification_status || '').toLowerCase() == $('fqual').value) && (!$('fsource').value || (d.source || '').toLowerCase() == $('fsource').value) }) };
+        function renderSavedListControls() {
+            if (!$('savedListFilter')) return;
+            var lists = {}; S.forEach(function (lead) { if (lead.list) lists[lead.list] = true });
+            var current = savedListFilter;
+            $('savedListFilter').innerHTML = '<option value="">All saved lists</option>' + Object.keys(lists).sort().map(function (list) { return '<option value="' + esc(list) + '">' + esc(list) + '</option>' }).join('');
+            $('savedListFilter').value = current;
+        }
+        function visibleSavedLeads() {
+            var query = (savedQuery || '').toLowerCase();
+            return S.filter(function (lead) {
+                var haystack = [lead.n, lead.t, lead.co, lead.ind, lead.em, lead.list, lead.ctry, lead.loc].join(' ').toLowerCase();
+                return (!savedListFilter || lead.list == savedListFilter) && (!query || haystack.indexOf(query) >= 0);
+            });
+        }
         function renderSavedPipelineTable() {
-            var stages = ["New", "Contacted", "Interested", "Won", "Lost"];
-            $("sb").innerHTML = S.map(function (s) {
+            if (!$('sb')) return;
+            var stages = ["New", "Contacted", "Interested", "Won", "Lost"], visible = visibleSavedLeads();
+            $('savedVisibleCount').textContent = visible.length + ' visible';
+            $('allSaved').checked = !!visible.length && visible.every(function (lead) { return savedSelected[lead.id] });
+            $('savedExportSelected').disabled = !S.some(function (lead) { return savedSelected[lead.id] });
+            $('savedClearSelection').disabled = !S.some(function (lead) { return savedSelected[lead.id] });
+            $('sb').innerHTML = visible.map(function (s) {
                 var options = stages.map(function (stage) { return '<option' + (stage == (s.pipeline_stage || "New") ? ' selected' : '') + '>' + stage + '</option>' }).join("");
-                return '<tr><td>' + esc(s.list) + '</td><td><b>' + esc(s.n) + '</b><small>' + esc(s.t) + '</small></td><td>' + esc(s.co) + '</td><td>' + esc(s.em || "—") + '</td><td>' + esc(s.outreach_status || "Not contacted") + '</td><td><select class="pipeline-select" data-lead-id="' + esc(s.id) + '">' + options + '</select></td><td><input class="pipeline-note" value="' + esc(s.notes || "") + '" placeholder="Add a note"><button class="save-pipeline" data-lead-id="' + esc(s.id) + '">Save</button></td></tr>'
-            }).join("") || '<tr><td colspan="7" style="color:var(--mu)">Nothing saved yet.</td></tr>';
+                return '<tr><td><input type="checkbox" class="saved-lead-check" data-saved-id="' + esc(s.id) + '"' + (savedSelected[s.id] ? ' checked' : '') + ' aria-label="Select ' + esc(s.n) + '"></td><td>' + esc(s.list) + '</td><td><b>' + esc(s.n) + '</b><small>' + esc(s.t) + '</small></td><td>' + esc(s.co) + '</td><td>' + esc(s.em || "—") + '</td><td>' + esc(s.outreach_status || "Not contacted") + '</td><td><select class="pipeline-select" data-lead-id="' + esc(s.id) + '">' + options + '</select></td><td><input class="pipeline-note" value="' + esc(s.notes || "") + '" placeholder="Add a note"><button class="save-pipeline" data-lead-id="' + esc(s.id) + '">Save</button></td></tr>'
+            }).join("") || '<tr><td colspan="8" style="color:var(--mu)">No saved leads match this view.</td></tr>';
         }
         function render() {
             fill("ft", "t", "Any title"); fill("fi", "ind", "Any industry"); fill("fz", "sz", "Any size"); fill("fc", "ctry", "Any country");
@@ -1074,7 +1305,12 @@ Best regards,
             var r = res(); $("rc").textContent = r.length + " of " + D.length + " people"; $("totalMetric").textContent = r.length; $("newMetric").textContent = r.length; $("savedMetric").textContent = S.length;
             $("tb").innerHTML = r.map(function (d) { return '<tr><td><input type="checkbox" data-i="' + d.i + '"' + (sel[d.i] ? ' checked' : '') + '></td><td><b>' + esc(d.n) + '</b><small>' + esc(d.t) + '</small></td><td>' + esc(d.co) + '</td><td><span class="tag">' + esc(d.ind) + '</span></td><td>' + esc(d.sz) + '</td><td>' + esc(d.loc || "") + (d.loc ? ", " : "") + esc(d.ctry) + '</td><td>' + formatStatusBadge(d) + '</td><td>' + qualityBadge(d) + '</td></tr>' }).join("") || '<tr><td colspan="8" style="color:var(--mu)">No results. Try fewer filters.</td></tr>';
             $("cn").textContent = "(" + S.length + ")"; $("sc").textContent = S.length + " saved leads";
-            $("sb").innerHTML = S.map(function (s) { return '<tr><td>' + esc(s.list) + '</td><td><b>' + esc(s.n) + '</b><small>' + esc(s.t) + '</small></td><td>' + esc(s.co) + '</td><td>' + esc(s.em || "—") + '</td></tr>' }).join("") || '<tr><td colspan="4" style="color:var(--mu)">Nothing saved yet.</td></tr>'; persist()
+            renderSavedListControls(); renderSavedPipelineTable(); updateSelectionBar()
+            var moduleAction = $("navPageTitle").dataset.module;
+            if (!$("v5").classList.contains("hide") && navModulePages[moduleAction]) {
+                $("navPageSummary").textContent = navModulePages[moduleAction].summary();
+                if (moduleAction == "companies") { populateCompanyFilters(); renderCompanies(); }
+            }
         }
         ["q", "fco", "ft", "fdp", "fsn", "fi", "fz", "fc", "floc", "fe", "fqual", "fsource"].forEach(function (i) { $(i).oninput = function () { render(); queueServerSearch() } });
         ["q", "ft", "fi"].forEach(function (id) { $(id).onfocus = function () { renderComboOptions(id, true) }; $(id).oninput = function () { renderComboOptions(id, true); render(); queueServerSearch() }; $(id + "Options").onclick = function (e) { if (!e.target.dataset.value) return; $(id).value = e.target.dataset.value; $(id + "Options").classList.remove("open"); render(); queueServerSearch() } });
@@ -1084,34 +1320,154 @@ Best regards,
         $("hideFilters").onclick = function () { $("v1").classList.toggle("filters-hidden"); this.textContent = $("v1").classList.contains("filters-hidden") ? "☷ Show filters" : "☷ Hide filters" };
         $("quickImport").onclick = function () { show(3) };
         function selectedLeads() { return D.filter(function (d, i) { return sel[i] }) }
+        function updateSelectionBar() { var count = selectedLeads().length, has = count > 0; if ($('selectionCount')) $('selectionCount').textContent = count + ' selected'; if ($('saveSelectedTop')) $('saveSelectedTop').disabled = !has; if ($('clearSelection')) $('clearSelection').disabled = !has; }
         async function applyLeadAction(action) { var leads = selectedLeads(); if (!leads.length) { alert("Select at least one lead first"); return } try { await apiJSON("/api/leads/action", { method: "POST", body: JSON.stringify({ action: action, leads: leads }) }); sel = {}; await serverSearch(); await loadSavedLeads(); await loadMetrics() } catch (error) { alert(error.message) } }
         $("qualifySelected").onclick = function () { applyLeadAction("qualify") };
         $("enrichSelected").onclick = function () { applyLeadAction("enrich") };
         $("verifySelected").onclick = function () { applyLeadAction("verify") };
         async function loadMetrics() { try { var metrics = await apiJSON("/api/metrics"); $("metricSaved").textContent = metrics.saved; $("metricQualified").textContent = metrics.qualified; $("metricFormatChecked").textContent = metrics.format_checked; $("metricCoverage").textContent = metrics.source_coverage + "%"; $("metricSearches").textContent = metrics.searches; $("metricExports").textContent = metrics.exports } catch (error) { } }
-        $("rs").onclick = function () { ["q", "fco", "ft", "fdp", "fsn", "fi", "fz", "fc", "floc", "fe", "fqual", "fsource"].forEach(function (i) { $(i).value = "" }); render(); queueServerSearch() };
-        $("tb").onchange = function (e) { var i = e.target.dataset.i; if (i != null) sel[i] = e.target.checked };
+        $("rs").onclick = function () { ["fsaved", "q", "fco", "ft", "fdp", "fsn", "fi", "fz", "fc", "floc", "fe", "fqual", "fsource"].forEach(function (i) { $(i).value = "" }); $("mainSearch").value = ""; render(); queueServerSearch() };
+        $("tb").onchange = function (e) { var i = e.target.dataset.i; if (i != null) { sel[i] = e.target.checked; updateSelectionBar() } };
         $("all").onchange = function (e) { res().forEach(function (d) { sel[d.i] = e.target.checked }); render() };
-        $("sb").onclick = async function (e) { if (!e.target.classList.contains("save-pipeline")) return; var id = Number(e.target.dataset.leadId), lead = S.find(function (item) { return item.id == id }), row = e.target.closest("tr"); if (!lead || !row) return; e.target.disabled = true; try { await apiJSON("/api/leads/action", { method: "POST", body: JSON.stringify({ action: "pipeline", stage: row.querySelector(".pipeline-select").value, notes: row.querySelector(".pipeline-note").value, leads: [lead] }) }); await loadSavedLeads(); await loadLeads(); await loadMetrics() } catch (error) { alert(error.message) } finally { e.target.disabled = false } };
-        $("sv").onclick = async function () { var n = $("ln").value.trim() || "My list", chosen = D.filter(function (d, i) { return sel[i] }).map(function (d) { return d }); if (!chosen.length) return; try { await apiJSON("/api/leads/saved", { method: "POST", body: JSON.stringify({ list: n, leads: chosen }) }); sel = {}; await loadSavedLeads(); await loadMetrics(); show(2) } catch (error) { alert(error.message) } };
-        $("ex").onclick = function () { var headers = ["List", "Name", "Title", "Company", "Industry", "Email", "Source", "Last updated", "Email status", "Confidence", "Permission", "Pipeline", "Notes"]; var t = headers.join(",") + "\n" + S.map(function (s) { return [s.list, s.n, s.t, s.co, s.ind, s.em, s.source, s.last_updated, s.email_status, s.confidence, s.permission_status, s.pipeline_stage, s.notes].map(function (x) { return '"' + String(x || "").replace(/"/g, '""') + '"' }).join(",") }).join("\n"); $("out").value = t; $("out").classList.remove("hide"); $("out").select() };
+        async function saveSelectedLeads() { var n = ($('topListName').value || '').trim() || 'My list', chosen = selectedLeads(); if (!chosen.length) return; var button = $('saveSelectedTop'); button.disabled = true; try { var result = await apiJSON('/api/leads/saved', { method: 'POST', body: JSON.stringify({ list: n, leads: chosen }) }); sel = {}; await loadSavedLeads(); await loadMetrics(); render(); showNavToast((result.added || chosen.length) + ' lead' + ((result.added || chosen.length) == 1 ? '' : 's') + ' saved to ' + n); } catch (error) { alert(error.message); updateSelectionBar() } finally { updateSelectionBar() } }
+        $('saveSelectedTop').onclick = saveSelectedLeads;
+        $('clearSelection').onclick = function () { sel = {}; render() };
+        $("sb").onclick = async function (e) { if (!e.target.classList.contains("save-pipeline")) return; var id = Number(e.target.dataset.leadId), lead = S.find(function (item) { return item.id == id }), row = e.target.closest("tr"); if (!lead || !row) return; e.target.disabled = true; try { await apiJSON("/api/leads/action", { method: "POST", body: JSON.stringify({ action: "pipeline", stage: row.querySelector(".pipeline-select").value, notes: row.querySelector(".pipeline-note").value, leads: [lead] }) }); await loadSavedLeads(); await loadMetrics() } catch (error) { alert(error.message) } finally { e.target.disabled = false } };
+        $("sb").onchange = function (e) { var id = Number(e.target.dataset.savedId); if (!id) return; savedSelected[id] = e.target.checked; renderSavedPipelineTable() };
+        $("allSaved").onchange = function (e) { visibleSavedLeads().forEach(function (lead) { savedSelected[lead.id] = e.target.checked }); renderSavedPipelineTable() };
+        $("savedSelectAll").onclick = function () { var visible = visibleSavedLeads(), select = !visible.length || !visible.every(function (lead) { return savedSelected[lead.id] }); visible.forEach(function (lead) { savedSelected[lead.id] = select }); renderSavedPipelineTable() };
+        $("savedClearSelection").onclick = function () { savedSelected = {}; renderSavedPipelineTable() };
+        $("savedSearch").oninput = function () { savedQuery = this.value; renderSavedPipelineTable() };
+        $("savedListFilter").onchange = function () { savedListFilter = this.value; renderSavedPipelineTable() };
+        function selectedSavedLeads() { return S.filter(function (lead) { return savedSelected[lead.id] }) }
+        function csvCell(value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"' }
+        function savedCsv(rows) { var baseHeaders = ["List", "Name", "Title", "Company", "Industry", "Size", "Country", "Location", "Email", "Source", "Source URL", "Last updated", "Email status", "Confidence", "Permission", "Outreach status", "Pipeline", "Notes"], customHeaders = []; rows.forEach(function (lead) { Object.keys(lead.custom_fields || {}).forEach(function (key) { if (customHeaders.indexOf(key) < 0) customHeaders.push(key) }) }); var headers = baseHeaders.concat(customHeaders), csvRows = [headers.map(csvCell).join(',')]; rows.forEach(function (lead) { var standard = [lead.list, lead.n, lead.t, lead.co, lead.ind, lead.sz, lead.ctry, lead.loc, lead.em, lead.source, lead.source_url, lead.last_updated, lead.email_status, lead.confidence, lead.permission_status, lead.outreach_status, lead.pipeline_stage, lead.notes], custom = customHeaders.map(function (key) { return (lead.custom_fields || {})[key] || '' }); csvRows.push(standard.concat(custom).map(csvCell).join(',')); }); return csvRows.join('\n') }
+        function downloadSavedCsv(rows) { if (!rows.length) { alert('There are no saved leads to export'); return } var blob = new Blob([savedCsv(rows)], { type: 'text/csv;charset=utf-8' }), url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'prospectnexa-saved-leads-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(function () { URL.revokeObjectURL(url) }, 500); apiJSON('/api/workflow-events', { method: 'POST', body: JSON.stringify({ event_type: 'export', status: 'success', details: { count: rows.length } }) }).then(loadMetrics).catch(function () { }); }
+        $("ex").onclick = function () { downloadSavedCsv(S) };
+        $("savedExportSelected").onclick = function () { downloadSavedCsv(selectedSavedLeads()) };
         $("syncCrm").onclick = async function () { try { await apiJSON("/api/workflow-events", { method: "POST", body: JSON.stringify({ event_type: "crm_sync", status: "blocked", details: { reason: "CRM provider is not configured" } }) }); alert("CRM sync is ready for connection. Add CRM_PROVIDER and CRM_API_KEY in .env to enable live sync.") } catch (error) { alert(error.message) } };
-        $("ex").addEventListener("click", function () { apiJSON("/api/workflow-events", { method: "POST", body: JSON.stringify({ event_type: "export", status: "success", details: { count: S.length } }) }).then(loadMetrics).catch(function () { }) });
         $("markSavedOutreach").onclick = async function () { if (!S.length) { alert("Save leads first"); return } try { await apiJSON("/api/leads/action", { method: "POST", body: JSON.stringify({ action: "outreach", status: $("outreachStatus").value, leads: S }) }); await loadSavedLeads(); await loadMetrics() } catch (error) { alert(error.message) } };
-        $("cl").onclick = async function () { try { await apiJSON("/api/leads/saved", { method: "DELETE" }); S = []; $("out").classList.add("hide"); render(); await loadMetrics() } catch (error) { alert(error.message) } };
+        $("cl").onclick = async function () { if (S.length && !confirm("Clear all saved leads from this account?")) return; try { await apiJSON("/api/leads/saved", { method: "DELETE" }); S = []; savedSelected = {}; $("out").classList.add("hide"); render(); await loadMetrics() } catch (error) { alert(error.message) } };
         function parseDelimited(text) { var rows = [], row = [], value = "", quoted = false; for (var i = 0; i < text.length; i++) { var c = text[i]; if (c == '"' && quoted && text[i + 1] == '"') { value += '"'; i++; } else if (c == '"') quoted = !quoted; else if (!quoted && (c == "," || c == "\t")) { row.push(value.trim()); value = ""; } else if (!quoted && c == "\n") { row.push(value.trim()); if (row.some(function (cell) { return cell })) rows.push(row); row = []; value = ""; } else if (c != "\r") value += c; } if (value || row.length) { row.push(value.trim()); if (row.some(function (cell) { return cell })) rows.push(row) } return rows }
-        function guessImportField(header) { for (var i = 0; i < importFields.length; i++) if (importFields[i].match.test(header)) return importFields[i].key; return "" }
-        function mappedImportRows() { var indexes = {}; importFields.forEach(function (field) { var select = document.querySelector('[data-map-field="' + field.key + '"]'); indexes[field.key] = select ? Number(select.value) : -1 }); return importRows.map(function (row) { var item = {}; importFields.forEach(function (field) { var index = indexes[field.key]; item[field.key] = index >= 0 ? (row[index] || "").trim() : "" }); return item }).filter(function (item) { return item.n && item.co }) }
+        var importHeaderAliases = { n: ["name", "full_name", "contact_name", "person", "contact", "lead_name"], t: ["title", "job_title", "job_role", "role", "position", "designation", "job"], co: ["company", "company_name", "organization", "organisation", "account", "employer", "firm", "business"], ind: ["industry", "sector", "vertical", "category"], sz: ["size", "company_size", "employees", "employee_count", "headcount"], ctry: ["country", "country_name", "nation", "country_region", "country_code"], loc: ["city", "location", "city_location", "address", "region", "state"], em: ["email", "email_address", "work_email", "business_email", "contact_email", "e_mail"], source: ["source", "provider", "data_provider"], source_url: ["source_url", "provider_url", "url", "link"], permission_status: ["permission", "permission_status", "consent", "consent_status"], confidence: ["confidence", "confidence_level"] };
+        function cleanImportHeader(header) { return String(header || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") }
+        function headerMatchesImportField(header, field) { var clean = cleanImportHeader(header); return (importHeaderAliases[field.key] || []).indexOf(clean) >= 0 || field.match.test(String(header || "")) }
+        function buildImportMapping(headers) { var mapping = {}, used = {}; importFields.forEach(function (field) { var index = headers.findIndex(function (header, i) { return !used[i] && headerMatchesImportField(header, field) }); if (index >= 0) { mapping[field.key] = index; used[index] = true } }); importFirstNameIndex = headers.findIndex(function (header) { return ["first_name", "firstname", "given_name", "givenname"].indexOf(cleanImportHeader(header)) >= 0 }); importLastNameIndex = headers.findIndex(function (header) { return ["last_name", "lastname", "family_name", "surname"].indexOf(cleanImportHeader(header)) >= 0 }); return mapping }
+        function mappedImportRows() { return importRows.map(function (row, rowIndex) { if (!row.some(function (value) { return String(value || "").trim() })) return null; var item = {}, used = {}; importFields.forEach(function (field) { var index = importMapping[field.key]; item[field.key] = index != null && index >= 0 ? (row[index] || "").trim() : ""; if (index != null && index >= 0) used[index] = true }); if (!item.n && importFirstNameIndex >= 0) item.n = [row[importFirstNameIndex] || "", importLastNameIndex >= 0 ? (row[importLastNameIndex] || "") : ""].join(" ").trim(); var custom = {}; importHeaders.forEach(function (header, index) { var value = (row[index] || "").trim(); if (value && !used[index]) custom[String(header || ("Column " + (index + 1))).trim()] = value }); item.custom_fields = custom; item.n = item.n || item.em || ("Imported lead " + (rowIndex + 1)); item.co = item.co || "Unassigned company"; return item }).filter(Boolean) }
         function updateImportSummary() { var rows = mappedImportRows(), seen = {}, duplicates = 0; rows.forEach(function (row) { var key = [row.n, row.co, row.em].join("|").toLowerCase(); if (seen[key]) duplicates++; seen[key] = true }); $("duplicateSummary").textContent = rows.length + " valid rows ready. " + duplicates + " duplicate row" + (duplicates == 1 ? "" : "s") + " detected in this file; existing account duplicates will also be skipped."; $("importMapped").disabled = !rows.length }
-        function previewImport() { var matrix = parseDelimited($("imp").value); if (!matrix.length) { $("im").textContent = "Paste or choose a CSV first"; return } var hasHeader = matrix[0].some(function (cell) { return /name|title|company|industry|email|country|source/i.test(cell) }); importHeaders = (hasHeader ? matrix.shift() : matrix[0].map(function (_, i) { return "Column " + (i + 1) })); importRows = matrix; if (!importRows.length) { $("im").textContent = "No data rows found"; return } $("mappingFields").innerHTML = importFields.map(function (field) { var options = '<option value="-1">Do not import</option>' + importHeaders.map(function (header, index) { return '<option value="' + index + '">' + esc(header || ("Column " + (index + 1))) + '</option>' }).join(""); return '<label>' + field.label + '<select data-map-field="' + field.key + '">' + options + '</select></label>' }).join(""); importFields.forEach(function (field) { var select = document.querySelector('[data-map-field="' + field.key + '"]'), guessed = importHeaders.findIndex(function (header) { return field.match.test(header) }); if (select && guessed >= 0) select.value = guessed; if (select) select.onchange = updateImportSummary }); $("previewHeader").innerHTML = importHeaders.map(function (header) { return '<th>' + esc(header) + '</th>' }).join(""); $("previewBody").innerHTML = importRows.slice(0, 5).map(function (row) { return '<tr>' + importHeaders.map(function (_, index) { return '<td>' + esc(row[index] || "") + '</td>' }).join("") + '</tr>' }).join(""); $("mappingPanel").classList.remove("hide"); $("im").textContent = "Review the mapping before importing"; updateImportSummary() }
+        function previewImport() { var matrix = parseDelimited($("imp").value); if (!matrix.length) { $("im").textContent = "Paste or choose a CSV first"; return } var hasHeader = matrix[0].some(function (cell) { return /name|title|company|industry|email|country|source|role|position|location/i.test(cell) }); importHeaders = (hasHeader ? matrix.shift() : matrix[0].map(function (_, i) { return "Column " + (i + 1) })); importRows = matrix; if (!importRows.length) { $("im").textContent = "No data rows found"; return } importMapping = buildImportMapping(importHeaders); var mappedLabels = importFields.filter(function (field) { return importMapping[field.key] != null }).map(function (field) { return field.label + " ← " + importHeaders[importMapping[field.key]] }).join(" · "); var extraCount = importHeaders.length - Object.keys(importMapping).length; $("mappingFields").innerHTML = '<div class="auto-import-summary"><strong>Automatic import ready</strong><span>' + esc(mappedLabels || "No standard fields detected") + '</span><small>' + extraCount + ' additional column' + (extraCount == 1 ? '' : 's') + ' will be preserved with every lead.</small></div>'; $("previewHeader").innerHTML = importHeaders.map(function (header) { return '<th>' + esc(header) + '</th>' }).join(""); $("previewBody").innerHTML = importRows.slice(0, 5).map(function (row) { return '<tr>' + importHeaders.map(function (_, index) { return '<td>' + esc(row[index] || "") + '</td>' }).join("") + '</tr>' }).join(""); $("mappingPanel").classList.remove("hide"); $("im").textContent = "All columns will be imported automatically"; updateImportSummary() }
         $("csvFile").onchange = function () { var file = this.files && this.files[0]; if (!file) return; var reader = new FileReader(); reader.onload = function () { $("imp").value = reader.result; previewImport() }; reader.readAsText(file) };
         $("ib").onclick = previewImport;
-        $("importMapped").onclick = async function () { var add = mappedImportRows(); if (!add.length) { $("mappingMessage").textContent = "Map Name and Company to continue"; return } try { var result = await apiJSON("/api/leads/import", { method: "POST", body: JSON.stringify({ leads: add }) }); $("mappingMessage").textContent = result.added + " added · " + result.duplicates + " duplicate" + (result.duplicates == 1 ? "" : "s") + " skipped"; $("imp").value = ""; importRows = []; $("mappingPanel").classList.add("hide"); await serverSearch(); await loadMetrics(); show(1) } catch (error) { $("mappingMessage").textContent = error.message } };
+        $("importMapped").onclick = async function () { var add = mappedImportRows(); if (!add.length) { $("mappingMessage").textContent = "Map Name and Company to continue"; return } var button = $("importMapped"), batchSize = 1000, added = 0, duplicates = 0; button.disabled = true; try { for (var start = 0; start < add.length; start += batchSize) { var batch = add.slice(start, start + batchSize), result = await apiJSON("/api/leads/import", { method: "POST", body: JSON.stringify({ leads: batch }) }); added += Number(result.added || 0); duplicates += Number(result.duplicates || 0); $("mappingMessage").textContent = "Imported " + Math.min(start + batch.length, add.length) + " of " + add.length + " rows..."; } $("mappingMessage").textContent = added + " added · " + duplicates + " duplicate" + (duplicates == 1 ? "" : "s") + " skipped"; $("imp").value = ""; importRows = []; $("mappingPanel").classList.add("hide"); await serverSearch(); await loadMetrics(); show(1) } catch (error) { $("mappingMessage").textContent = "Import stopped: " + error.message + " You can run it again; duplicates will be skipped." } finally { button.disabled = false } };
         $("rd").onclick = async function () { try { await apiJSON("/api/leads/import", { method: "DELETE" }); await serverSearch(); show(1) } catch (error) { $("im").textContent = error.message } };
         function renderHistory(rows) { $("hc").textContent = rows.length + " recent searches"; $("hb").innerHTML = rows.map(function (item) { var active = Object.keys(item.query || {}).filter(function (key) { return item.query[key] }).map(function (key) { return key + ": " + item.query[key] }).join(", "); return '<tr><td>' + esc(active || "All leads") + '</td><td>' + item.result_count + '</td><td>' + esc(item.created_at) + '</td></tr>' }).join("") || '<tr><td colspan="3" style="color:var(--mu)">No search history yet.</td></tr>' }
         async function loadHistory() { try { var data = await apiJSON("/api/history"); renderHistory(data.history || []) } catch (error) { renderHistory([]) } }
         $("hr").onclick = loadHistory;
-        function show(n) { [1, 2, 3, 4].forEach(function (i) { $("v" + i).classList.toggle("hide", i != n); $("t" + i).classList.toggle("on", i == n) }); if (n == 4) loadHistory() }
+        var navModulePages = {
+            home: { title: "Home", description: "Your ProspectNexa workspace at a glance.", status: "Demo and imported leads stay labeled by their source.", summary: function () { return S.length + " saved leads · " + D.length + " people in the current results."; }, actions: [{ route: "people", label: "Find people" }, { route: "companies", label: "View companies" }, { route: "lists", label: "Open lists" }, { route: "import", label: "Import leads" }] },
+            companies: { title: "Companies", description: "Companies grouped from the people currently loaded in your workspace.", status: "This view summarizes lead records; it is not a separate company database.", summary: function () { return D.length + " people grouped into companies from the current results."; }, actions: [{ route: "people", label: "Back to people" }] },
+            enrichment: { title: "Data enrichment", description: "Review available data-quality actions before using a lead.", status: "No licensed enrichment provider is connected. External company/contact enrichment is unavailable.", summary: function () { return "Email checks only confirm format; they do not confirm that an inbox can receive mail."; }, actions: [{ route: "people", label: "Open people" }, { route: "integrations", label: "View integrations" }] },
+            sequences: { title: "Sequences", description: "Plan repeatable follow-up for saved prospects.", status: "Automated sequences and scheduled sending are not connected.", summary: function () { return S.length + " saved leads are available for manual follow-up or export."; }, actions: [{ route: "lists", label: "Open saved leads" }, { route: "emails", label: "Draft an email" }] },
+            emails: { title: "Emails", description: "Prepare drafts from saved leads.", status: "Email drafts can be generated from Lists. Sending is not connected, and nothing is sent from this page.", summary: function () { return S.length + " saved leads available for draft generation."; }, actions: [{ route: "lists", label: "Open email drafts" }] },
+            calls: { title: "Calls", description: "Keep manual call follow-up organized with saved leads.", status: "No calling provider or call recording is connected.", summary: function () { return S.length + " saved leads can be tracked using the manual outreach status in Lists."; }, actions: [{ route: "lists", label: "Open saved leads" }] },
+            tasks: { title: "Tasks", description: "Use saved-lead notes and outreach status for basic follow-up.", status: "A separate task scheduler is not configured. Add next-step notes to saved leads instead.", summary: function () { return S.length + " saved leads available for manual follow-up."; }, actions: [{ route: "lists", label: "Open saved leads" }] },
+            meetings: { title: "Meetings", description: "Track meeting outcomes against saved prospects.", status: "Calendar booking and reminders are not connected. You can manually mark a lead as Meeting booked in Lists.", summary: function () { return S.length + " saved leads available for manual meeting-status tracking."; }, actions: [{ route: "lists", label: "Open saved leads" }] },
+            conversations: { title: "Conversations", description: "Review manual outreach status for your saved prospects.", status: "Email and messaging conversations are not synced to this workspace.", summary: function () { return S.length + " saved leads available for manual status tracking."; }, actions: [{ route: "lists", label: "Open saved leads" }] },
+            deals: { title: "Deals", description: "Track simple pipeline stages for saved leads.", status: "Basic stages and notes are available in Lists; deal value forecasting and CRM sync are not connected.", summary: function () { return S.length + " saved leads available in your pipeline."; }, actions: [{ route: "lists", label: "Open deal pipeline" }] },
+            workflows: { title: "Workflows", description: "Use the actions currently available in ProspectNexa.", status: "Qualify and format-check actions are available from People. Provider-based enrichment and automation are not connected.", summary: function () { return D.length + " people in the current results."; }, actions: [{ route: "people", label: "Open people" }, { route: "integrations", label: "View integrations" }] },
+            integrations: { title: "Integrations", description: "External services connected to this workspace.", status: "No CRM, email, calendar, calling, or licensed lead-data provider is connected.", summary: function () { return "Add provider configuration before enabling external sync or sending."; }, actions: [{ route: "people", label: "Open people" }] },
+            visitors: { title: "Website visitors", description: "Add visitor leads that you are permitted to use.", status: "Visitor tracking is not connected. Import an approved customer-provided CSV instead.", summary: function () { return "Imported records are kept separate from demo sample records."; }, actions: [{ route: "import", label: "Import visitor leads" }] },
+            forms: { title: "Forms", description: "Bring permitted form submissions into your lead workspace.", status: "Automatic form sync is not connected. You can map and import a CSV export.", summary: function () { return "Review the column mapping before adding form leads."; }, actions: [{ route: "import", label: "Import form leads" }] }
+        };
+        function renderCompanies() {
+            var groups = Object.create(null);
+            D.forEach(function (lead) {
+                var name = String(lead.co || "").trim();
+                if (!name) return;
+                var key = name.toLowerCase();
+                if (!groups[key]) groups[key] = { name: name, industries: Object.create(null), locations: Object.create(null), sizes: Object.create(null), count: 0, emails: 0 };
+                var company = groups[key];
+                company.count++;
+                if (lead.ind) company.industries[lead.ind] = true;
+                if (lead.sz) company.sizes[lead.sz] = true;
+                var location = [lead.loc, lead.ctry].filter(Boolean).join(", ");
+                if (location) company.locations[location] = true;
+                if (lead.em) company.emails++;
+            });
+            var allCompanies = Object.keys(groups).map(function (key) {
+                var company = groups[key];
+                company.industry = Object.keys(company.industries).sort().join(", ");
+                company.locationsText = Object.keys(company.locations).sort().join("; ") || "—";
+                company.sizesText = Object.keys(company.sizes).sort().join(", ") || "—";
+                company.coverage = company.count ? Math.round(company.emails * 100 / company.count) : 0;
+                return company;
+            });
+            var query = ($("companySearch").value || "").trim().toLowerCase();
+            var industry = $("companyIndustry").value;
+            var location = $("companyLocation").value;
+            var size = $("companySize").value;
+            var peopleMinimum = Number($("companyPeopleFilter").value || 0);
+            var companies = allCompanies.filter(function (company) {
+                return (!query || company.name.toLowerCase().indexOf(query) >= 0) && (!industry || company.industries[industry]) && (!location || company.locations[location]) && (!size || company.sizes[size]) && company.count >= peopleMinimum;
+            });
+            var sort = $("companySort").value;
+            companies.sort(function (a, b) {
+                if (sort == "company-asc") return a.name.localeCompare(b.name);
+                if (sort == "industry-asc") return a.industry.localeCompare(b.industry) || a.name.localeCompare(b.name);
+                if (sort == "coverage-desc") return b.coverage - a.coverage || a.name.localeCompare(b.name);
+                return b.count - a.count || a.name.localeCompare(b.name);
+            });
+            $("companyCount").textContent = companies.length;
+            $("companyPeopleCount").textContent = companies.reduce(function (total, company) { return total + company.count }, 0);
+            var totalPeople = companies.reduce(function (total, company) { return total + company.count }, 0);
+            var totalEmails = companies.reduce(function (total, company) { return total + company.emails }, 0);
+            $("companyEmailCoverage").textContent = totalPeople ? Math.round(totalEmails * 100 / totalPeople) + "%" : "0%";
+            $("companyResultsLabel").textContent = companies.length + (companies.length == 1 ? " company result" : " company results");
+            $("companyRows").innerHTML = companies.map(function (company) {
+                return '<tr><td>' + esc(company.name) + '<small>' + esc(company.sizesText) + '</small></td><td>' + esc(company.industry || "—") + '</td><td>' + esc(company.locationsText) + '</td><td>' + company.count + '</td><td><span class="company-coverage">' + company.coverage + '%</span><small>' + company.emails + ' of ' + company.count + ' with email</small></td><td><button class="company-action" type="button" data-company="' + esc(company.name) + '">View people</button></td></tr>';
+            }).join("") || '<tr><td colspan="6" style="color:var(--mu)">No companies match these filters. Try a broader company or location search.</td></tr>';
+        }
+        function populateCompanyFilters() {
+            var groups = Object.create(null), industries = Object.create(null), locations = Object.create(null), sizes = Object.create(null);
+            D.forEach(function (lead) { var name = String(lead.co || "").trim().toLowerCase(); if (name) groups[name] = true; if (lead.ind) industries[lead.ind] = true; if (lead.sz) sizes[lead.sz] = true; var location = [lead.loc, lead.ctry].filter(Boolean).join(", "); if (location) locations[location] = true });
+            function refill(id, values, label) { var current = $(id).value; $(id).innerHTML = '<option value="">' + label + '</option>' + Object.keys(values).sort().map(function (value) { return '<option value="' + esc(value) + '">' + esc(value) + '</option>' }).join(""); if (values[current]) $(id).value = current }
+            refill("companyIndustry", industries, "All industries"); refill("companyLocation", locations, "All locations"); refill("companySize", sizes, "All sizes");
+        }
+        function showModule(action) {
+            var page = navModulePages[action];
+            if (!page) return;
+            $("navPageTitle").dataset.module = action;
+            $("navPageTitle").textContent = page.title;
+            $("navPageDescription").textContent = page.description;
+            $("navPageStatus").textContent = page.status;
+            var statusText = page.status.toLowerCase();
+            $("navPageStatus").dataset.state = statusText.indexOf("not connected") >= 0 || statusText.indexOf("not configured") >= 0 || statusText.indexOf("unavailable") >= 0 || statusText.indexOf("not synced") >= 0 || statusText.indexOf("no ") == 0 ? "unavailable" : "available";
+            $("navPageSummary").textContent = page.summary();
+            $("companiesView").classList.toggle("hide", action != "companies");
+            $("navPageActions").innerHTML = page.actions.map(function (item) { return '<button type="button" data-feature-route="' + esc(item.route) + '">' + esc(item.label) + '</button>' }).join("");
+            show(5, action);
+            if (action == "companies") renderCompanies();
+        }
+        $("navPageActions").onclick = function (event) {
+            var button = event.target.closest("[data-feature-route]");
+            if (button) navigateAction(button.dataset.featureRoute);
+        };
+        $("companyRows").onclick = function (event) {
+            var button = event.target.closest("[data-company]");
+            if (!button) return;
+            $("rs").click();
+            $("fco").value = button.dataset.company;
+            render();
+            queueServerSearch();
+            show(1);
+        };
+        ["companySearch", "companyIndustry", "companyLocation", "companySize", "companyPeopleFilter", "companySort"].forEach(function (id) { $(id).oninput = renderCompanies; $(id).onchange = renderCompanies });
+        $("resetCompanyFilters").onclick = function () { $("companySearch").value = ""; $("companyIndustry").value = ""; $("companyLocation").value = ""; $("companySize").value = ""; $("companyPeopleFilter").value = ""; $("companySort").value = "people-desc"; populateCompanyFilters(); renderCompanies() };
+        function show(n, navAction) {
+            [1, 2, 3, 4, 5].forEach(function (i) { $("v" + i).classList.toggle("hide", i != n); if (i < 5) $("t" + i).classList.toggle("on", !navAction && i == n) });
+            document.querySelectorAll("nav .static-nav").forEach(function (button) { button.classList.toggle("on", !!navAction && button.dataset.navAction == navAction) });
+            if (n == 4) loadHistory();
+        }
         [1, 2, 3, 4].forEach(function (i) { $("t" + i).onclick = function () { show(i) } });
         var navToastTimer;
         function showNavToast(message) {
@@ -1122,31 +1478,32 @@ Best regards,
         }
         function navigateAction(action) {
             var actions = {
+                home: function () { showModule("home"); },
                 people: function () { show(1); $("q").focus(); },
-                companies: function () { show(1); $("fco").focus(); },
+                companies: function () { showModule("companies"); },
                 lists: function () { show(2); },
                 import: function () { show(3); $("imp").focus(); },
                 history: function () { show(4); },
                 "create-list": function () {
                     var name = prompt("Name this saved list");
                     if (!name || !name.trim()) return;
-                    $("ln").value = name.trim();
+                    $("topListName").value = name.trim();
                     show(1);
                     showNavToast("List name set. Select leads, then click Save selected.");
                 },
-                enrichment: function () { show(1); showNavToast("Select leads, then use Enrich or Verify."); },
-                deals: function () { show(2); showNavToast("Saved leads are available in the deal pipeline."); },
-                meetings: function () { show(2); showNavToast("Meeting scheduling can be connected from CRM integrations."); },
-                conversations: function () { show(2); showNavToast("Outreach conversations are tracked in the saved-list pipeline."); },
-                sequences: function () { show(2); showNavToast("Sequences are ready for a future outreach provider."); },
-                emails: function () { show(2); showNavToast("Use the saved-list export before connecting an email provider."); },
-                calls: function () { show(2); showNavToast("Call tracking can be added after a calling provider is configured."); },
-                tasks: function () { show(2); showNavToast("Use pipeline notes to keep the next task for each lead."); },
-                workflows: function () { show(1); showNavToast("Workflow actions are available above the lead table."); },
-                integrations: function () { show(1); showNavToast("CRM integration is not configured. Add CRM_PROVIDER and CRM_API_KEY."); },
-                visitors: function () { show(3); showNavToast("Website visitor imports can be added through mapped CSV data."); },
-                forms: function () { show(3); showNavToast("Form leads can be imported using the CSV mapper."); },
-                assistant: function () { show(1); $("aq").focus(); showNavToast("AI search input is ready. Enter a customer description."); }
+                enrichment: function () { showModule("enrichment"); },
+                deals: function () { showModule("deals"); },
+                meetings: function () { showModule("meetings"); },
+                conversations: function () { showModule("conversations"); },
+                sequences: function () { showModule("sequences"); },
+                emails: function () { showModule("emails"); },
+                calls: function () { showModule("calls"); },
+                tasks: function () { showModule("tasks"); },
+                workflows: function () { showModule("workflows"); },
+                integrations: function () { showModule("integrations"); },
+                visitors: function () { showModule("visitors"); },
+                forms: function () { showModule("forms"); },
+                assistant: function () { show(1, "assistant"); $("aq").focus(); showNavToast("Search helper is ready. Describe a company or role to apply filters."); }
             };
             (actions[action] || actions.people)();
         }
@@ -1161,6 +1518,10 @@ Best regards,
         document.addEventListener("click", function (event) {
             if (!event.target.closest("#navAddMenu") && !event.target.closest("#navAddButton")) $("navAddMenu").classList.add("hide");
         });
+        $("topAssistantButton").onclick = function () { navigateAction("assistant") };
+        $("globalSearchButton").onclick = function () { navigateAction("assistant") };
+        $("globalSearchButton").onkeydown = function (event) { if (event.key == "Enter" || event.key == " ") { event.preventDefault(); navigateAction("assistant") } };
+        $("defaultViewButton").onclick = function () { $("rs").click(); show(1); showNavToast("Default people view restored.") };
         $("ai").onclick = function () {
             var t = $("aq").value.toLowerCase(), w = t.split(/\W+/), got = []; $("rs").onclick();
             [["fi", "ind"], ["fz", "sz"], ["fc", "ctry"], ["ft", "t"]].forEach(function (m) { var options = (m[1] == "ind" ? industryCatalog : (m[1] == "t" ? titleCatalog : uniq(m[1]))).concat(uniq(m[1])); options.forEach(function (v) { if (!$(m[0]).value && t.indexOf(v.toLowerCase()) >= 0) { $(m[0]).value = v; got.push(v) } }) });

@@ -4,6 +4,7 @@ import os
 import secrets
 import smtplib
 import sqlite3
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
@@ -57,7 +58,7 @@ def local_frontend_access(response):
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Headers"] = "Content-Type"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
-    if request.path == "/":
+    if request.path in {"/", "/admin"}:
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 
@@ -150,8 +151,33 @@ def init_db():
             used_at TEXT,
             FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
         );
+        CREATE TABLE IF NOT EXISTS admin_activity_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            actor_user_id INTEGER NOT NULL,
+            action TEXT NOT NULL,
+            entity_type TEXT NOT NULL,
+            entity_id TEXT,
+            details_json TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(actor_user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS admin_notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            message TEXT NOT NULL,
+            notification_type TEXT NOT NULL DEFAULT 'info',
+            read_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         """
     )
+    existing_columns = {row[1] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
+    if "role" not in existing_columns:
+        connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
+    if "account_status" not in existing_columns:
+        connection.execute("ALTER TABLE users ADD COLUMN account_status TEXT NOT NULL DEFAULT 'active'")
+    if "last_login_at" not in existing_columns:
+        connection.execute("ALTER TABLE users ADD COLUMN last_login_at TEXT")
     connection.commit()
     connection.close()
 
@@ -201,7 +227,7 @@ def set_auth_cookie(response, token):
         token,
         max_age=JWT_DAYS * 86400,
         httponly=True,
-        secure=COOKIE_SECURE,
+        secure=COOKIE_SECURE or request.is_secure,
         samesite="Lax",
         path="/",
     )
@@ -214,7 +240,7 @@ def current_user():
         return None
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        return db().execute("SELECT id, name, email, is_verified FROM users WHERE id = ?", (payload["sub"],)).fetchone()
+        return db().execute("SELECT id, name, email, is_verified, role, account_status, last_login_at FROM users WHERE id = ?", (payload["sub"],)).fetchone()
     except (jwt.InvalidTokenError, KeyError, ValueError):
         return None
 
@@ -223,7 +249,7 @@ def auth_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         user = current_user()
-        if user is None:
+        if user is None or user["account_status"] != "active":
             return json_error("Unauthorized", 401)
         g.user = user
         return view(*args, **kwargs)
@@ -232,11 +258,65 @@ def auth_required(view):
 
 
 def user_json(user):
-    return {"id": user["id"], "name": user["name"], "email": user["email"]}
+    return {
+        "id": user["id"],
+        "name": user["name"],
+        "email": user["email"],
+        "role": user["role"] if "role" in user.keys() else "user",
+        "account_status": user["account_status"] if "account_status" in user.keys() else "active",
+    }
+
+
+ADMIN_ROLES = {"super_admin", "admin", "manager", "support"}
+ADMIN_ROLE_LABELS = {
+    "super_admin": "Super Admin",
+    "admin": "Admin",
+    "manager": "Manager",
+    "support": "Support Staff",
+}
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        user = current_user()
+        if user is None or user["account_status"] != "active":
+            return json_error("Admin authentication required", 401)
+        if user["role"] not in ADMIN_ROLES:
+            return json_error("Admin access required", 403)
+        g.user = user
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def super_admin_required(view):
+    @wraps(view)
+    @admin_required
+    def wrapped(*args, **kwargs):
+        if g.user["role"] != "super_admin":
+            return json_error("Super Admin permission required", 403)
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def record_admin_activity(action, entity_type, entity_id="", details=None):
+    connection = db()
+    connection.execute(
+        "INSERT INTO admin_activity_logs (actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?)",
+        (g.user["id"], action, entity_type, str(entity_id), json.dumps(details or {})),
+    )
 
 
 def valid_email(email):
     return bool(email) and len(email) <= 254 and "@" in email and "." in email.rsplit("@", 1)[-1]
+
+
+def normalize_email(value):
+    # Remove accidental invisible characters copied from email clients, then
+    # compare addresses case-insensitively without changing the password.
+    return unicodedata.normalize("NFKC", str(value or "")).replace("\u200b", "").strip().casefold()
 
 
 def lead_key(lead):
@@ -259,6 +339,7 @@ def email_quality(email):
 
 def normalize_lead(lead, source="Demo sample"):
     item = dict(lead)
+    item.setdefault("custom_fields", {})
     item.setdefault("source", source)
     item.setdefault("source_url", "")
     item.setdefault("last_updated", datetime.now(timezone.utc).date().isoformat())
@@ -278,7 +359,7 @@ def normalize_lead(lead, source="Demo sample"):
 def send_reset_email(email, reset_url):
     host = os.getenv("SMTP_HOST")
     if not host:
-        app.logger.warning("SMTP is not configured. Password reset URL for %s: %s", email, reset_url)
+        app.logger.warning("SMTP is not configured. Password reset email was not sent.")
         return False
     message = EmailMessage()
     message["Subject"] = "Reset your ProspectNexa password"
@@ -297,6 +378,16 @@ def index():
     return send_from_directory(BASE_DIR, "Lead finder.html")
 
 
+@app.get("/healthz")
+def healthz():
+    return jsonify({"ok": True, "service": "ProspectNexa"})
+
+
+@app.get("/admin")
+def admin_index():
+    return send_from_directory(BASE_DIR / "admin", "admin.html")
+
+
 @app.get("/api/auth/me")
 def me():
     user = current_user()
@@ -307,7 +398,7 @@ def me():
 def register():
     data = request.get_json(silent=True) or {}
     name = str(data.get("name", "")).strip()
-    email = str(data.get("email", "")).strip().lower()
+    email = normalize_email(data.get("email", ""))
     password = str(data.get("password", ""))
     confirm = str(data.get("confirm_password", ""))
     if not name or len(name) > 120:
@@ -333,13 +424,20 @@ def register():
 @app.post("/api/auth/login")
 def login():
     data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip().lower()
+    email = normalize_email(data.get("email", ""))
     password = str(data.get("password", ""))
     user = db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     if user is None:
         return json_error("Account not found, please sign up first", 404)
-    if not bcrypt.checkpw(password.encode("utf-8"), user["password_hash"].encode("utf-8")):
+    try:
+        password_matches = bcrypt.checkpw(password.encode("utf-8"), user["password_hash"].encode("utf-8"))
+    except (ValueError, TypeError):
+        password_matches = False
+    if not password_matches:
         return json_error("Invalid email or password", 401)
+    db().execute("UPDATE users SET last_login_at = ? WHERE id = ?", (datetime.now(timezone.utc).isoformat(), user["id"]))
+    db().commit()
+    user = db().execute("SELECT id, name, email, is_verified, role, account_status, last_login_at FROM users WHERE id = ?", (user["id"],)).fetchone()
     response = jsonify({"user": user_json(user)})
     return set_auth_cookie(response, issue_token(user))
 
@@ -371,7 +469,7 @@ def google_callback():
     try:
         token = google.authorize_access_token()
         profile = token.get("userinfo") or {}
-        email = str(profile.get("email", "")).strip().lower()
+        email = normalize_email(profile.get("email", ""))
         name = str(profile.get("name") or profile.get("given_name") or "Google user").strip()
         if not email or not profile.get("email_verified", True):
             return json_error("Google account email could not be verified", 400)
@@ -392,7 +490,7 @@ def google_callback():
 @app.post("/api/auth/forgot-password")
 def forgot_password():
     data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip().lower()
+    email = normalize_email(data.get("email", ""))
     generic = {"message": "If an account exists, a password reset link has been sent."}
     user = db().execute("SELECT id, email FROM users WHERE email = ?", (email,)).fetchone()
     if not user or not valid_email(email):
@@ -405,10 +503,17 @@ def forgot_password():
     connection.execute("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)", (user["id"], token_hash, expires.isoformat()))
     connection.commit()
     reset_url = request.host_url.rstrip("/") + "/?reset=" + raw_token
-    try:
-        send_reset_email(email, reset_url)
-    except (OSError, smtplib.SMTPException) as error:
-        app.logger.error("Could not send password reset email: %s", error)
+    if os.getenv("SMTP_HOST"):
+        try:
+            send_reset_email(email, reset_url)
+        except (OSError, smtplib.SMTPException) as error:
+            app.logger.error("Could not send password reset email: %s", error)
+    else:
+        # Local development has no mail server. Return a reset URL only on the
+        # local host so the owner can recover the local workspace account.
+        local_host = request.host.split(":", 1)[0].lower()
+        if local_host in {"127.0.0.1", "localhost"}:
+            return jsonify({"message": "SMTP is not configured locally. Use the reset link below.", "reset_url": reset_url})
     return jsonify(generic)
 
 
@@ -461,18 +566,20 @@ def search_leads():
     rows = unique_rows
     filtered_rows = []
     for lead in rows:
-        haystack = " ".join(str(lead.get(key, "")) for key in ("n", "t", "co", "ind", "ctry", "loc")).lower()
+        custom_values = " ".join(str(value) for value in (lead.get("custom_fields") or {}).values())
+        haystack = " ".join(str(lead.get(key, "")) for key in ("n", "t", "co", "ind", "ctry", "loc")) + " " + custom_values
+        haystack = haystack.lower()
         if query["q"] and query["q"] not in haystack:
             continue
         if query["company"] and query["company"] not in lead["co"].lower():
             continue
-        if query["title"] and query["title"] != lead["t"].lower():
+        if query["title"] and query["title"] not in lead["t"].lower():
             continue
         if query["department"] and query["department"] != lead_department(lead.get("t")):
             continue
         if query["seniority"] and query["seniority"] != lead_seniority(lead.get("t")):
             continue
-        if query["industry"] and query["industry"] != lead["ind"].lower():
+        if query["industry"] and query["industry"] not in lead["ind"].lower():
             continue
         if query["size"] and query["size"] != lead["sz"].lower():
             continue
@@ -509,9 +616,12 @@ def import_leads():
     seen_keys = set()
     added = 0
     duplicates = 0
-    for lead in leads:
-        if isinstance(lead, dict) and lead.get("n") and lead.get("co"):
-            normalized = normalize_lead(lead, "Customer import")
+    for index, lead in enumerate(leads):
+        if isinstance(lead, dict) and any(str(value or "").strip() for value in lead.values()):
+            candidate = dict(lead)
+            candidate["n"] = str(candidate.get("n") or candidate.get("em") or f"Imported lead {index + 1}").strip()
+            candidate["co"] = str(candidate.get("co") or "Unassigned company").strip()
+            normalized = normalize_lead(candidate, "Customer import")
             key = lead_key(normalized)
             if key in existing_keys or key in seen_keys:
                 duplicates += 1
@@ -543,6 +653,8 @@ def lead_action():
     leads = data.get("leads", [])
     if action not in ("qualify", "review", "disqualify", "enrich", "verify", "outreach", "pipeline") or not isinstance(leads, list):
         return json_error("Invalid workflow action")
+    if action == "enrich":
+        return json_error("Lead enrichment is unavailable until a licensed provider is configured.", 503)
     pipeline_stage = str(data.get("stage", "New")).strip()
     if action == "pipeline" and pipeline_stage not in ("New", "Contacted", "Interested", "Won", "Lost"):
         return json_error("Invalid pipeline stage")
@@ -705,6 +817,296 @@ def history():
     import json
     rows = db().execute("SELECT id, query_json, result_count, created_at FROM search_history WHERE user_id = ? ORDER BY id DESC LIMIT 100", (g.user["id"],)).fetchall()
     return jsonify({"history": [{"id": row["id"], "query": json.loads(row["query_json"]), "result_count": row["result_count"], "created_at": row["created_at"]} for row in rows]})
+
+
+def admin_lead_records():
+    records = []
+    seen = set()
+    imported = db().execute(
+        "SELECT ul.id, ul.user_id, ul.lead_json, ul.created_at, u.name AS owner_name, u.email AS owner_email "
+        "FROM user_leads ul JOIN users u ON u.id = ul.user_id ORDER BY ul.id DESC"
+    ).fetchall()
+    saved = db().execute(
+        "SELECT sl.id, sl.user_id, sl.lead_json, sl.created_at, u.name AS owner_name, u.email AS owner_email "
+        "FROM saved_leads sl JOIN users u ON u.id = sl.user_id ORDER BY sl.id DESC"
+    ).fetchall()
+    for row, source_type in [(row, "Customer import") for row in imported] + [(row, "Saved lead") for row in saved]:
+        lead = normalize_lead(json.loads(row["lead_json"]), source_type)
+        key = (row["user_id"], lead_key(lead))
+        if key in seen:
+            continue
+        seen.add(key)
+        records.append({
+            "id": str(row["id"]),
+            "owner_id": row["user_id"],
+            "owner_name": row["owner_name"],
+            "owner_email": row["owner_email"],
+            "created_at": row["created_at"],
+            **lead,
+        })
+    return records
+
+
+def admin_page(items, page, per_page):
+    total = len(items)
+    pages = max(1, (total + per_page - 1) // per_page)
+    page = min(max(page, 1), pages)
+    start = (page - 1) * per_page
+    return items[start:start + per_page], {"page": page, "per_page": per_page, "pages": pages, "total": total}
+
+
+def month_series(count=12):
+    now = datetime.now(timezone.utc)
+    year, month = now.year, now.month
+    result = []
+    for _ in range(count):
+        result.append(f"{year:04d}-{month:02d}")
+        month -= 1
+        if month == 0:
+            year -= 1
+            month = 12
+    return list(reversed(result))
+
+
+@app.get("/api/admin/me")
+@admin_required
+def admin_me():
+    return jsonify({"user": user_json(g.user), "permissions": {
+        "manage_users": g.user["role"] in {"super_admin", "admin"},
+        "manage_roles": g.user["role"] == "super_admin",
+        "manage_leads": True,
+        "view_reports": True,
+    }})
+
+
+@app.get("/api/admin/overview")
+@admin_required
+def admin_overview():
+    connection = db()
+    users = connection.execute("SELECT id, name, email, role, account_status, created_at, last_login_at FROM users ORDER BY id DESC").fetchall()
+    records = admin_lead_records()
+    companies = {str(lead.get("co", "")).strip().casefold() for lead in records if str(lead.get("co", "")).strip()}
+    now = datetime.now(timezone.utc)
+    recent_users = [{"id": row["id"], "name": row["name"], "email": row["email"], "role": row["role"], "account_status": row["account_status"], "created_at": row["created_at"]} for row in users[:6]]
+    monthly = month_series()
+    user_counts = {key: 0 for key in monthly}
+    lead_counts = {key: 0 for key in monthly}
+    for row in users:
+        key = str(row["created_at"] or "")[:7]
+        if key in user_counts:
+            user_counts[key] += 1
+    imported_rows = connection.execute("SELECT created_at FROM user_leads").fetchall()
+    for row in imported_rows:
+        key = str(row["created_at"] or "")[:7]
+        if key in lead_counts:
+            lead_counts[key] += 1
+    activity_rows = connection.execute(
+        "SELECT we.id, we.event_type, we.status, we.details_json, we.created_at, u.name, u.email "
+        "FROM workflow_events we JOIN users u ON u.id = we.user_id ORDER BY we.id DESC LIMIT 8"
+    ).fetchall()
+    activities = [{"id": row["id"], "action": row["event_type"], "status": row["status"], "details": json.loads(row["details_json"] or "{}"), "created_at": row["created_at"], "actor": row["name"] or row["email"]} for row in activity_rows]
+    return jsonify({
+        "cards": {
+            "total_users": len(users),
+            "active_users": sum(1 for row in users if row["account_status"] == "active"),
+            "total_leads": len(records),
+            "total_companies": len(companies),
+            "new_registrations": sum(1 for row in users if str(row["created_at"] or "")[:10] >= (now - timedelta(days=30)).date().isoformat()),
+            "monthly_leads": sum(lead_counts.values()),
+            "active_subscriptions": None,
+            "revenue": None,
+        },
+        "charts": {
+            "months": monthly,
+            "user_growth": [user_counts[key] for key in monthly],
+            "lead_generation": [lead_counts[key] for key in monthly],
+            "revenue": None,
+        },
+        "recent_users": recent_users,
+        "recent_activity": activities,
+        "billing_connected": bool(os.getenv("PAYMENT_PROVIDER")),
+    })
+
+
+@app.get("/api/admin/users")
+@admin_required
+def admin_users():
+    query = request.args.get("q", "").strip().casefold()
+    status = request.args.get("status", "").strip().casefold()
+    role = request.args.get("role", "").strip().casefold()
+    page = max(1, int(request.args.get("page", "1")))
+    per_page = min(50, max(5, int(request.args.get("per_page", "15"))))
+    rows = db().execute("SELECT id, name, email, role, account_status, is_verified, created_at, last_login_at FROM users ORDER BY id DESC").fetchall()
+    items = []
+    for row in rows:
+        if query and query not in (row["name"] + " " + row["email"]).casefold():
+            continue
+        if status and status != row["account_status"].casefold():
+            continue
+        if role and role != row["role"].casefold():
+            continue
+        items.append({"id": row["id"], "name": row["name"], "email": row["email"], "role": row["role"], "role_label": ADMIN_ROLE_LABELS.get(row["role"], "User"), "account_status": row["account_status"], "is_verified": bool(row["is_verified"]), "created_at": row["created_at"], "last_login_at": row["last_login_at"]})
+    visible, pagination = admin_page(items, page, per_page)
+    return jsonify({"users": visible, "pagination": pagination, "roles": ADMIN_ROLE_LABELS})
+
+
+@app.get("/api/admin/users/<int:user_id>")
+@admin_required
+def admin_user_detail(user_id):
+    row = db().execute("SELECT id, name, email, role, account_status, is_verified, created_at, last_login_at FROM users WHERE id = ?", (user_id,)).fetchone()
+    if row is None:
+        return json_error("User not found", 404)
+    imported_count = db().execute("SELECT COUNT(*) FROM user_leads WHERE user_id = ?", (user_id,)).fetchone()[0]
+    saved_count = db().execute("SELECT COUNT(*) FROM saved_leads WHERE user_id = ?", (user_id,)).fetchone()[0]
+    events = db().execute("SELECT event_type, status, created_at, details_json FROM workflow_events WHERE user_id = ? ORDER BY id DESC LIMIT 20", (user_id,)).fetchall()
+    return jsonify({"user": {"id": row["id"], "name": row["name"], "email": row["email"], "role": row["role"], "role_label": ADMIN_ROLE_LABELS.get(row["role"], "User"), "account_status": row["account_status"], "is_verified": bool(row["is_verified"]), "created_at": row["created_at"], "last_login_at": row["last_login_at"], "imported_leads": imported_count, "saved_leads": saved_count}, "activity": [{"action": event["event_type"], "status": event["status"], "created_at": event["created_at"], "details": json.loads(event["details_json"] or "{}")} for event in events]})
+
+
+@app.patch("/api/admin/users/<int:user_id>")
+@admin_required
+def update_admin_user(user_id):
+    target = db().execute("SELECT id, name, email, role, account_status FROM users WHERE id = ?", (user_id,)).fetchone()
+    if target is None:
+        return json_error("User not found", 404)
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name", target["name"])).strip()
+    status = str(data.get("account_status", target["account_status"])).strip().lower()
+    role = str(data.get("role", target["role"])).strip().lower()
+    if not name or len(name) > 120:
+        return json_error("A valid name is required")
+    if status not in {"active", "suspended", "disabled"}:
+        return json_error("Invalid account status")
+    if role not in {"user"} | ADMIN_ROLES:
+        return json_error("Invalid role")
+    if role != target["role"] and g.user["role"] != "super_admin":
+        return json_error("Only Super Admin can change roles", 403)
+    if user_id == g.user["id"] and (status != "active" or role != g.user["role"]):
+        return json_error("You cannot disable or demote your own account", 400)
+    if target["role"] == "super_admin" and (role != "super_admin" or status != "active"):
+        count = db().execute("SELECT COUNT(*) FROM users WHERE role = 'super_admin' AND account_status = 'active'").fetchone()[0]
+        if count <= 1:
+            return json_error("Keep at least one active Super Admin", 400)
+    connection = db()
+    connection.execute("UPDATE users SET name = ?, role = ?, account_status = ? WHERE id = ?", (name, role, status, user_id))
+    record_admin_activity("user.updated", "user", user_id, {"role": role, "account_status": status})
+    connection.commit()
+    return jsonify({"ok": True})
+
+
+@app.delete("/api/admin/users/<int:user_id>")
+@super_admin_required
+def delete_admin_user(user_id):
+    if user_id == g.user["id"]:
+        return json_error("You cannot delete your own account", 400)
+    target = db().execute("SELECT id, role, email FROM users WHERE id = ?", (user_id,)).fetchone()
+    if target is None:
+        return json_error("User not found", 404)
+    if target["role"] == "super_admin":
+        count = db().execute("SELECT COUNT(*) FROM users WHERE role = 'super_admin' AND account_status = 'active'").fetchone()[0]
+        if count <= 1:
+            return json_error("Keep at least one active Super Admin", 400)
+    connection = db()
+    record_admin_activity("user.deleted", "user", user_id, {"email": target["email"]})
+    connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    connection.commit()
+    return jsonify({"ok": True})
+
+
+@app.get("/api/admin/leads")
+@admin_required
+def admin_leads():
+    query = request.args.get("q", "").strip().casefold()
+    country = request.args.get("country", "").strip().casefold()
+    industry = request.args.get("industry", "").strip().casefold()
+    status = request.args.get("status", "").strip().casefold()
+    page = max(1, int(request.args.get("page", "1")))
+    per_page = min(50, max(5, int(request.args.get("per_page", "15"))))
+    records = admin_lead_records()
+    filtered = []
+    for lead in records:
+        haystack = " ".join(str(lead.get(key, "")) for key in ("n", "t", "co", "ind", "ctry", "loc", "em", "owner_name", "owner_email")).casefold()
+        if query and query not in haystack:
+            continue
+        if country and country not in str(lead.get("ctry", "")).casefold():
+            continue
+        if industry and industry not in str(lead.get("ind", "")).casefold():
+            continue
+        if status and status != str(lead.get("pipeline_stage", "New")).casefold():
+            continue
+        filtered.append({"id": lead["id"], "name": lead.get("n", ""), "email": lead.get("em", ""), "company": lead.get("co", ""), "country": lead.get("ctry", ""), "industry": lead.get("ind", ""), "title": lead.get("t", ""), "status": lead.get("pipeline_stage", "New"), "source": lead.get("source", ""), "owner_name": lead["owner_name"], "owner_email": lead["owner_email"], "created_at": lead["created_at"]})
+    visible, pagination = admin_page(filtered, page, per_page)
+    return jsonify({"leads": visible, "pagination": pagination})
+
+
+@app.get("/api/admin/companies")
+@admin_required
+def admin_companies():
+    groups = {}
+    for lead in admin_lead_records():
+        name = str(lead.get("co", "")).strip()
+        if not name:
+            continue
+        key = name.casefold()
+        group = groups.setdefault(key, {"name": name, "industry": lead.get("ind", ""), "countries": set(), "leads": 0, "emails": 0})
+        group["countries"].update(value for value in (lead.get("ctry", ""), lead.get("loc", "")) if value)
+        group["leads"] += 1
+        group["emails"] += 1 if lead.get("em") else 0
+    companies = [{**group, "countries": sorted(group["countries"]), "email_coverage": round((group["emails"] / group["leads"]) * 100) if group["leads"] else 0} for group in groups.values()]
+    companies.sort(key=lambda item: item["leads"], reverse=True)
+    return jsonify({"companies": companies, "total": len(companies)})
+
+
+@app.get("/api/admin/activity")
+@admin_required
+def admin_activity():
+    workflow = db().execute("SELECT we.id, we.event_type AS action, we.status, we.created_at, u.name AS actor, we.details_json FROM workflow_events we JOIN users u ON u.id = we.user_id ORDER BY we.id DESC LIMIT 100").fetchall()
+    admin_logs = db().execute("SELECT al.id, al.action, 'success' AS status, al.created_at, u.name AS actor, al.details_json FROM admin_activity_logs al JOIN users u ON u.id = al.actor_user_id ORDER BY al.id DESC LIMIT 100").fetchall()
+    rows = [{"id": row["id"], "action": row["action"], "status": row["status"], "created_at": row["created_at"], "actor": row["actor"], "details": json.loads(row["details_json"] or "{}")} for row in list(workflow) + list(admin_logs)]
+    rows.sort(key=lambda item: item["created_at"] or "", reverse=True)
+    return jsonify({"activity": rows[:100]})
+
+
+@app.get("/api/admin/reports")
+@admin_required
+def admin_reports():
+    records = admin_lead_records()
+    users = db().execute("SELECT created_at FROM users").fetchall()
+    months = month_series()
+    user_growth = {month: 0 for month in months}
+    lead_growth = {month: 0 for month in months}
+    for row in users:
+        if str(row["created_at"] or "")[:7] in user_growth:
+            user_growth[str(row["created_at"])[:7]] += 1
+    for lead in records:
+        if str(lead.get("created_at", ""))[:7] in lead_growth:
+            lead_growth[str(lead.get("created_at"))[:7]] += 1
+    country = {}
+    industry = {}
+    for lead in records:
+        country[lead.get("ctry") or "Unknown"] = country.get(lead.get("ctry") or "Unknown", 0) + 1
+        industry[lead.get("ind") or "Unknown"] = industry.get(lead.get("ind") or "Unknown", 0) + 1
+    return jsonify({"months": months, "user_growth": [user_growth[month] for month in months], "lead_generation": [lead_growth[month] for month in months], "country_distribution": sorted(country.items(), key=lambda item: item[1], reverse=True)[:12], "industry_distribution": sorted(industry.items(), key=lambda item: item[1], reverse=True)[:12], "billing_connected": bool(os.getenv("PAYMENT_PROVIDER")), "revenue": None, "subscriptions": None})
+
+
+@app.get("/api/admin/notifications")
+@admin_required
+def admin_notifications():
+    rows = db().execute("SELECT id, title, message, notification_type, read_at, created_at FROM admin_notifications ORDER BY id DESC LIMIT 50").fetchall()
+    return jsonify({"notifications": [{"id": row["id"], "title": row["title"], "message": row["message"], "type": row["notification_type"], "read": bool(row["read_at"]), "created_at": row["created_at"]} for row in rows]})
+
+
+@app.patch("/api/admin/notifications/<int:notification_id>/read")
+@admin_required
+def mark_admin_notification_read(notification_id):
+    db().execute("UPDATE admin_notifications SET read_at = ? WHERE id = ?", (datetime.now(timezone.utc).isoformat(), notification_id))
+    db().commit()
+    return jsonify({"ok": True})
+
+
+@app.get("/api/admin/settings")
+@admin_required
+def admin_settings():
+    return jsonify({"settings": {"google_login": google is not None, "smtp_configured": bool(os.getenv("SMTP_HOST")), "lead_provider_configured": bool(os.getenv("LEAD_PROVIDER_API_KEY")), "crm_configured": bool(os.getenv("CRM_API_KEY")), "payment_provider_configured": bool(os.getenv("PAYMENT_PROVIDER")), "database": "SQLite local database"}})
 
 
 @app.errorhandler(404)
