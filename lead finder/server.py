@@ -1010,6 +1010,7 @@ def admin_me():
     return jsonify({"user": user_json(g.user), "permissions": {
         "manage_users": g.user["role"] in {"super_admin", "admin"},
         "manage_roles": g.user["role"] == "super_admin",
+        "delete_users": g.user["role"] == "super_admin",
         "manage_leads": True,
         "view_reports": True,
     }})
@@ -1242,7 +1243,24 @@ def mark_admin_notification_read(notification_id):
 @app.get("/api/admin/settings")
 @admin_required
 def admin_settings():
-    return jsonify({"settings": {"google_login": google is not None, "smtp_configured": bool(os.getenv("SMTP_HOST")), "lead_provider_configured": bool(os.getenv("LEAD_PROVIDER_API_KEY")), "crm_configured": bool(os.getenv("CRM_API_KEY")), "payment_provider_configured": bool(os.getenv("PAYMENT_PROVIDER")), "database": "SQLite local database"}})
+    paypal_configured = bool(os.getenv("PAYPAL_CLIENT_ID") and os.getenv("PAYPAL_CLIENT_SECRET"))
+    stripe_configured = bool(os.getenv("STRIPE_SECRET_KEY"))
+    bank_transfer_configured = os.getenv("BANK_TRANSFER_ENABLED", "false").lower() == "true" and bool(os.getenv("BANK_TRANSFER_INSTRUCTIONS"))
+    invoice_configured = os.getenv("INVOICE_ENABLED", "false").lower() == "true"
+    return jsonify({"settings": {
+        "google_login": google is not None,
+        "smtp_configured": bool(os.getenv("SMTP_HOST")),
+        "lead_provider_configured": bool(os.getenv("LEAD_PROVIDER_API_KEY")),
+        "crm_configured": bool(os.getenv("CRM_API_KEY")),
+        "payment_provider_configured": bool(os.getenv("PAYMENT_PROVIDER")),
+        "payment_methods": {
+            "paypal": {"configured": paypal_configured, "label": "PayPal", "requirements": "PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET"},
+            "card": {"configured": stripe_configured, "label": "Cards via Stripe", "requirements": "STRIPE_SECRET_KEY"},
+            "bank_transfer": {"configured": bank_transfer_configured, "label": "Bank transfer", "requirements": "BANK_TRANSFER_ENABLED and server-side instructions"},
+            "invoice": {"configured": invoice_configured, "label": "Manual invoice", "requirements": "INVOICE_ENABLED=true"},
+        },
+        "database": "SQLite local database",
+    }})
 
 
 @app.errorhandler(404)

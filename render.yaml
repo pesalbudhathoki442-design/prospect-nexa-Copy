@@ -52,3 +52,19 @@ services:
         value: openrouter/free
       - key: AI_TIMEOUT
         value: "25"
+      - key: PAYMENT_PROVIDER
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: BANK_TRANSFER_ENABLED
+        value: "false"
+      - key: BANK_TRANSFER_INSTRUCTIONS
+        sync: false
+      - key: INVOICE_ENABLED
+        value: "false"
