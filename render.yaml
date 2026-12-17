@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: prospectnexa
+    name: bestleadfinder
     runtime: python
     plan: free
     rootDir: lead finder
