@@ -551,13 +551,18 @@ def me():
 
 @app.post("/api/assistant/preview")
 def assistant_preview():
-    """Safe pre-login assistant: product-guide answers only, never paid provider calls."""
+    """Public product assistant using the same guarded project knowledge as the workspace."""
     data = request.get_json(silent=True) or {}
     message = str(data.get("message", "")).strip()
     if not message:
         return json_error("Please enter a question")
     if len(message) > 1200:
         return json_error("Please keep the question under 1,200 characters")
+    if AI_API_KEY:
+        try:
+            return jsonify({"answer": assistant_provider_answer(message, []), "mode": "ai-public", "configured": True})
+        except (OSError, ValueError, TypeError, json.JSONDecodeError, urllib.error.HTTPError, urllib.error.URLError):
+            app.logger.warning("Public AI assistant unavailable; using project knowledge fallback", exc_info=True)
     return jsonify({"answer": assistant_fallback(message), "mode": "public-guide"})
 
 
