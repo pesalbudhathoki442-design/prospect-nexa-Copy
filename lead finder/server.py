@@ -92,6 +92,10 @@ Common user guidance:
 
 Answer policy:
 - Answer in the same language as the user when possible, using short plain language.
+- Sound warm, natural, and helpful, like a calm product specialist speaking with a client.
+  Use contractions and conversational phrasing. Do not start every answer with a feature list.
+  For casual messages, respond casually first and only mention product features when relevant.
+  Do not claim to be a human; if directly asked, say you are the bestleadfinder website assistant.
 - Explain what is available now versus coming soon or needing configuration.
 - Do not invent pricing, testimonials, customer counts, accuracy guarantees, certifications,
   provider coverage, or verification results.
@@ -262,6 +266,14 @@ def assistant_fallback(message):
         return "Ask me about bestleadfinder's search, filters, imports, saved leads, pipeline, data quality, login, themes, pricing, or admin workspace."
     if query in {"hi", "hello", "hey", "hello there", "good morning", "good afternoon", "good evening"} or query.startswith(("hi ", "hello ", "hey ")):
         return "Hi! I’m the bestleadfinder assistant. I can guide you through finding leads, using filters, importing CSV files, saving leads, managing pipeline stages, checking data quality, and understanding what is coming soon. What would you like to do?"
+    if any(term in query for term in ("what are you doing", "what do you do", "how are you", "how is it going", "what's up", "whats up")):
+        return "I’m here and ready to help. I can walk you through bestleadfinder, help you choose the right filters, explain an import, or answer a client’s product question. What are you working on?"
+    if any(term in query for term in ("who are you", "are you human", "are you real", "are you ai")):
+        return "I’m the bestleadfinder website assistant. I’m an AI guide for this product, so I can explain the workflow and current feature status clearly."
+    if any(term in query for term in ("thanks", "thank you", "thx", "great", "nice", "okay", "ok")):
+        return "You’re welcome. If you want, ask me about finding leads, importing a list, saving prospects, or explaining bestleadfinder to a client."
+    if any(term in query for term in ("bye", "goodbye", "see you")):
+        return "See you. I’ll be here whenever you need help with bestleadfinder."
     if any(term in query for term in ("what can you do", "help me", "help", "how can you help", "features", "feature list")):
         return "I can help with: 1) People and Companies search, 2) job-title, industry, location and email-status filters, 3) CSV import with mapping and duplicate checks, 4) saved lists, notes and pipeline stages, 5) CSV export, 6) data-source and verification limitations, 7) login and themes, and 8) admin and payment settings."
     if any(term in query for term in ("how do i find", "find a lead", "find leads", "search people", "search leads", "generate leads")):
@@ -298,7 +310,7 @@ def assistant_fallback(message):
         return "The signed-in dashboard supports Dark and Light themes. Use the compact theme switch in the top-right workspace area; the choice is saved in your browser."
     if any(term in query for term in ("price", "pricing", "plan", "cost")):
         return "The landing-page prices are examples only. Do not treat them as active billing plans until payment and plan limits are configured."
-    return "I can answer questions about bestleadfinder's workflow. Try asking: ‘How do I find leads?’, ‘How do I import my CSV?’, ‘How does email verification work?’, ‘Can I export saved leads?’, ‘What features are coming soon?’, or ‘How does the admin area stay private?’"
+    return "I’m not fully sure what you mean yet, but I can help. Are you asking about finding leads, filters, CSV import, saved lists, pipeline follow-up, email status, pricing, login, or the admin area?"
 
 
 def assistant_provider_answer(message, history):
