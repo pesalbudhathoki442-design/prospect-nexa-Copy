@@ -258,6 +258,18 @@ def json_error(message, status=400):
 def assistant_fallback(message):
     """Answer common product questions even when no external AI key is configured."""
     query = " ".join(str(message or "").casefold().split())
+    if not query:
+        return "Ask me about bestleadfinder's search, filters, imports, saved leads, pipeline, data quality, login, themes, pricing, or admin workspace."
+    if query in {"hi", "hello", "hey", "hello there", "good morning", "good afternoon", "good evening"} or query.startswith(("hi ", "hello ", "hey ")):
+        return "Hi! I’m the bestleadfinder assistant. I can guide you through finding leads, using filters, importing CSV files, saving leads, managing pipeline stages, checking data quality, and understanding what is coming soon. What would you like to do?"
+    if any(term in query for term in ("what can you do", "help me", "help", "how can you help", "features", "feature list")):
+        return "I can help with: 1) People and Companies search, 2) job-title, industry, location and email-status filters, 3) CSV import with mapping and duplicate checks, 4) saved lists, notes and pipeline stages, 5) CSV export, 6) data-source and verification limitations, 7) login and themes, and 8) admin and payment settings."
+    if any(term in query for term in ("how do i find", "find a lead", "find leads", "search people", "search leads", "generate leads")):
+        return "Open Find leads, choose a job title, industry, country or location, then add company, seniority, email status, qualification, or source filters. Click Find/search, review the source and quality fields, select the useful rows, and save them to a list."
+    if any(term in query for term in ("how do i import", "import my leads", "upload csv", "google sheet", "spreadsheet")):
+        return "Open Import center, choose a CSV or paste the rows, and preview the automatic mapping. The app recognizes common fields such as name, title, company, industry, country, email and source. Review the duplicate summary, then click Import all rows."
+    if any(term in query for term in ("what happens after save", "saved lead", "saved leads", "follow up a lead")):
+        return "Saved leads stay connected to your account and list. Open Saved leads to search them, add notes, update outreach and pipeline stages—New, Contacted, Interested, Won, or Lost—or export them to CSV."
     if any(term in query for term in ("password", "jwt", "api key", ".env", "secret")):
         return "I can explain the product, but I cannot show passwords, API keys, JWT secrets, .env values, or private database records."
     if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "what is bestleadfinder", "what does leadfinder do", "what does prospectnexa do", "what does bestleadfinder do", "about the product", "how does this work")):
@@ -269,7 +281,7 @@ def assistant_fallback(message):
     if any(term in query for term in ("filter", "search", "find lead", "job title", "industry", "country", "location")):
         return "Open People and use Keyword, Company, Job title, Department, Seniority, Industry, Company size, Country, Location, Email status, Qualification, and Source filters. You can save the current filters for later."
     if any(term in query for term in ("import", "csv", "duplicate", "mapping", "spreadsheet")):
-        return "Use the import action to paste or choose CSV data. ProspectNexa maps standard columns automatically, keeps extra columns, and skips duplicate rows. Review the preview before importing."
+        return "Use the import action to paste or choose CSV data. bestleadfinder. maps standard columns automatically, keeps extra columns, and skips duplicate rows. Review the preview before importing."
     if any(term in query for term in ("save", "list", "pipeline", "stage", "note", "follow up", "outreach")):
         return "Select leads, choose a list name, and click Save selected. In saved leads you can add notes, update stages such as New, Contacted, Interested, Won, or Lost, and track outreach."
     if any(term in query for term in ("export", "crm", "sync")):
@@ -286,7 +298,7 @@ def assistant_fallback(message):
         return "The signed-in dashboard supports Dark and Light themes. Use the compact theme switch in the top-right workspace area; the choice is saved in your browser."
     if any(term in query for term in ("price", "pricing", "plan", "cost")):
         return "The landing-page prices are examples only. Do not treat them as active billing plans until payment and plan limits are configured."
-    return "I can explain bestleadfinder's search, filters, imports, saved leads, pipeline, data trust rules, authentication, themes, pricing, and admin workspace. I will clearly say when a feature is coming soon or needs provider configuration."
+    return "I can answer questions about bestleadfinder's workflow. Try asking: ‘How do I find leads?’, ‘How do I import my CSV?’, ‘How does email verification work?’, ‘Can I export saved leads?’, ‘What features are coming soon?’, or ‘How does the admin area stay private?’"
 
 
 def assistant_provider_answer(message, history):
