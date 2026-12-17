@@ -54,6 +54,8 @@
         table { border-spacing:0; }
         tbody tr { transition:background .16s ease; }
         .account-removal-note { border-color:#5b3144; background:linear-gradient(145deg,rgba(58,28,48,.48),rgba(16,27,49,.9)); }
+        .brand-mark { width:30px; height:30px; border:0; border-radius:4px; transform:none; background:#c5f477; box-shadow:none; clip-path:polygon(0 0,100% 0,64% 42%,64% 100%,38% 82%,38% 42%); }
+        .brand-mark::after { display:none; }
     </style>
 </head>
 <body>
@@ -72,6 +74,7 @@
     </div>
     <div id="modalBackdrop" class="modal-backdrop hide"><div class="modal"><div class="modal-heading"><h2>Edit user</h2><button id="closeModal" type="button">×</button></div><form id="userForm"><input type="hidden" id="editUserId"><div class="form-grid"><div class="field"><label for="editName">Name</label><input id="editName" required maxlength="120"></div><div class="field"><label for="editRole">Role</label><select id="editRole"><option value="user">User</option><option value="support">Support Staff</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></div><div class="field"><label for="editStatus">Account status</label><select id="editStatus"><option value="active">Active</option><option value="suspended">Suspended</option><option value="disabled">Disabled</option></select></div></div><p id="formError" class="hide" style="color:var(--danger);font-size:12px"></p><div class="modal-actions"><button class="button" id="cancelModal" type="button">Cancel</button><button class="button primary" type="submit">Save changes</button></div></form></div></div>
     <script>
+        (function applyBrandName() { document.title = "bestleadfinder. Admin"; var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); var node; while (node = walker.nextNode()) { node.nodeValue = node.nodeValue.replace(/ProspectNexa/g, "bestleadfinder.").replace(/PROSPECTNEXA/g, "BESTLEADFINDER"); } }());
         (function () {
             var state = { me: null, overview: null, page: "dashboard", usersPage: 1, leadsPage: 1, userQuery: "", userStatus: "", userRole: "", leadQuery: "", leadCountry: "", leadIndustry: "", leadStatus: "", selectedUser: null, notifications: [] };
             var $ = function (id) { return document.getElementById(id); };

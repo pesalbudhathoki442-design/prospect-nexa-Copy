@@ -489,6 +489,9 @@ def healthz():
 
 @app.get("/admin")
 def admin_index():
+    user = current_user()
+    if user is None or user["account_status"] != "active" or user["role"] not in ADMIN_ROLES:
+        return "Not Found", 404
     return send_from_directory(BASE_DIR / "admin", "admin.html")
 
 

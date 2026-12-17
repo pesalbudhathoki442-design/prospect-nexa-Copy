@@ -944,6 +944,12 @@
         .landing-view .feature-card:hover, .landing-view .use-case-card:hover, .landing-view .price-card:hover { transform:translateY(-4px); border-color:#bfd1ec; box-shadow:0 23px 48px rgba(37,68,112,.12); }
         .landing-view .landing-cta { border-radius:20px; background:linear-gradient(120deg,#101f43,#273d76); box-shadow:0 20px 48px rgba(24,49,96,.2); }
         .landing-view .landing-footer { color:#77869c; }
+        .landing-view .brand-mark, .auth-brand-mark, .workspace-brand-mark { width:30px; height:30px; border:0; border-radius:4px; transform:none; background:#c5f477; box-shadow:none; clip-path:polygon(0 0,100% 0,64% 42%,64% 100%,38% 82%,38% 42%); }
+        .landing-view .brand-mark::before, .landing-view .brand-mark::after, .auth-brand-mark::before, .auth-brand-mark::after, .workspace-brand-mark::before, .workspace-brand-mark::after { display:none; }
+        .landing-view .landing-brand, .auth-brand, #appView header b { color:#111111; }
+        .auth-brand { color:#f2f4f8; }
+        #appView header b { color:#f2f4f8; }
+        .landing-view .landing-brand::after { content:""; }
         #appView:not(.workspace-light) table td, #appView:not(.workspace-light) table td small { color:#d9e2f0; }
         #appView:not(.workspace-light) table td small { color:#91a4c1; }
         #appView.workspace-light .card, #appView.workspace-light .wrap > aside, #appView.workspace-light .wrap > section.card { background:#fff; color:#24344a; border-color:#dce4ef; }
@@ -1298,6 +1304,7 @@ Best regards,
     </div>
 
     <script>
+        (function applyBrandName() { document.title = "bestleadfinder. — Prospecting workspace"; var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); var node; while (node = walker.nextNode()) { node.nodeValue = node.nodeValue.replace(/ProspectNexa/g, "bestleadfinder.").replace(/PROSPECTNEXA/g, "BESTLEADFINDER"); } }());
         function $(i) { return document.getElementById(i) }
         if (location.protocol == "file:" || (location.protocol == "http:" && location.port && location.port != "5000")) location.replace("http://127.0.0.1:5000" + (location.pathname || "/") + location.search + location.hash);
         var authUser = null, authBusy = false, API_BASE = "";
