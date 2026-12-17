@@ -40,9 +40,11 @@ AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
 AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "25"))
 
 PROJECT_ASSISTANT_KNOWLEDGE = """
-Product: ProspectNexa (LeadFinder), a B2B lead-finding workspace.
+Product: bestleadfinder. (formerly ProspectNexa/LeadFinder), a B2B lead-finding workspace.
 Positioning: Find companies and decision-makers, review business contact data,
-and organize prospects into a sales workflow in one workspace.
+and organize prospects into a practical sales workflow in one workspace.
+Brand: The product name is bestleadfinder. The lime funnel mark and black/white/lime
+visual identity belong to the product. Use the current name in customer-facing answers.
 
 Current working features:
 - Account signup/login/logout with bcrypt password hashes and secure auth cookies.
@@ -54,6 +56,12 @@ Current working features:
 - Admin workspace is available to authorized admin roles at /admin. It includes users,
   leads, companies, reports, notifications, activity logs, and settings.
 - The dashboard supports dark and light themes.
+- The dashboard has People search, Companies, Saved lists, Import center, Search history,
+  Data quality, Follow-up plans, Email drafts, Notes & tasks, Meetings, Connections,
+  Automations, Visitor leads, and Form leads navigation. Some navigation modules are
+  placeholders or require a configured provider; do not describe them as live integrations.
+- The public landing page explains Features, How it works, Pricing, FAQ, trust rules,
+  demo search, and the self-guided workflow. Landing-page prices are examples only.
 
 Data and trust rules:
 - Demo/sample records are fictional and must be called demo data.
@@ -72,6 +80,13 @@ Common user guidance:
 - To follow up: open saved leads, add notes, update the pipeline stage, and export CSV
   when a CRM connector is not configured.
 - To use admin: the account must have an admin role; changing the URL alone does not grant access.
+- The admin page is intentionally hidden with a 404 for unauthenticated visitors and normal users.
+  Authorized active administrators can access it. Admin data is not public.
+- Admin tools include account search/edit, suspend/disable, Super Admin-only permanent account
+  removal with safeguards, lead/company review, reports, notifications, audit logs, settings,
+  and payment configuration status. Payment status cards do not mean payments are active.
+- Supported payment configuration options are PayPal, cards through Stripe, bank transfer,
+  and manual invoices. Real checkout needs provider accounts and server environment settings.
 - For password reset email, SMTP must be configured on the server. Google login needs OAuth
   credentials and a matching callback URL.
 
@@ -82,6 +97,9 @@ Answer policy:
   provider coverage, or verification results.
 - Never reveal passwords, JWT secrets, API keys, .env values, private database rows,
   or internal security details. If asked, explain that those are protected.
+- If a customer asks whether the assistant can do something, distinguish three states:
+  Works now, Coming soon, and Needs server/provider configuration. Never promise a deployment,
+  payment, mailbox verification, CRM sync, or external data result unless the current app confirms it.
 """.strip()
 
 app = Flask(__name__, static_folder=str(BASE_DIR))
@@ -242,8 +260,10 @@ def assistant_fallback(message):
     query = " ".join(str(message or "").casefold().split())
     if any(term in query for term in ("password", "jwt", "api key", ".env", "secret")):
         return "I can explain the product, but I cannot show passwords, API keys, JWT secrets, .env values, or private database records."
-    if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "what does leadfinder do", "what does prospectnexa do", "about the product", "how does this work")):
-        return "ProspectNexa helps you find companies and decision-makers, review contact-data quality, save useful leads, and move them through a simple follow-up pipeline."
+    if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "what is bestleadfinder", "what does leadfinder do", "what does prospectnexa do", "what does bestleadfinder do", "about the product", "how does this work")):
+        return "bestleadfinder. helps you find companies and decision-makers, review contact-data quality, save useful leads, and move them through a simple follow-up pipeline."
+    if any(term in query for term in ("brand", "website name", "logo", "name of the website")):
+        return "The product is called bestleadfinder. It uses a lime funnel mark with a black, white, and lime visual identity."
     if any(term in query for term in ("login", "log in", "sign up", "signup", "account", "forgot")):
         return "Create an account with your name, email, and an 8+ character password. Then log in with that email and password. Forgot-password email requires SMTP configuration on the server."
     if any(term in query for term in ("filter", "search", "find lead", "job title", "industry", "country", "location")):
@@ -259,10 +279,14 @@ def assistant_fallback(message):
     if any(term in query for term in ("demo", "real data", "source", "trust", "permission")):
         return "Demo records are fictional and labeled as demo data. Contact source, freshness, status, confidence, permission status, and limitations should be reviewed before outreach."
     if any(term in query for term in ("admin", "dashboard", "reports", "users")):
-        return "The Admin workspace is available at /admin only to authorized admin roles. It includes users, leads, companies, reports, notifications, activity logs, and settings."
+        return "The Admin workspace is available only to authorized active admin roles. Unauthenticated visitors and normal users receive 404 at the admin URL. Admin tools include users, leads, companies, reports, notifications, activity logs, settings, and payment configuration status."
+    if any(term in query for term in ("payment", "paypal", "stripe", "bank transfer", "invoice", "billing")):
+        return "The admin portal can show PayPal, card, bank-transfer, and manual-invoice configuration status. Real checkout and billing are not active until provider accounts and server environment settings are configured."
+    if any(term in query for term in ("dark mode", "light mode", "theme")):
+        return "The signed-in dashboard supports Dark and Light themes. Use the compact theme switch in the top-right workspace area; the choice is saved in your browser."
     if any(term in query for term in ("price", "pricing", "plan", "cost")):
         return "The landing-page prices are examples only. Do not treat them as active billing plans until payment and plan limits are configured."
-    return "I can explain ProspectNexa's search, filters, imports, saved leads, pipeline, data trust rules, authentication, and admin workspace. For broader client questions, configure AI_API_KEY on the server so I can answer from the project guide."
+    return "I can explain bestleadfinder's search, filters, imports, saved leads, pipeline, data trust rules, authentication, themes, pricing, and admin workspace. I will clearly say when a feature is coming soon or needs provider configuration."
 
 
 def assistant_provider_answer(message, history):
