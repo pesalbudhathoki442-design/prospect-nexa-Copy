@@ -607,6 +607,11 @@ def register():
         cursor = connection.execute("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)", (name, email, password_hash))
         connection.commit()
         user = connection.execute("SELECT id, name, email FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        connection.execute(
+            "INSERT INTO admin_notifications (title, message, notification_type) VALUES (?, ?, ?)",
+            ("New account created", f"{name} signed up with {email}.", "registration"),
+        )
+        connection.commit()
     except sqlite3.IntegrityError:
         return json_error("An account with this email already exists. Please log in.", 409)
     response = jsonify({"user": user_json(user)})
