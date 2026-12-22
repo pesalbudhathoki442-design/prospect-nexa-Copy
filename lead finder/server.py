@@ -40,10 +40,10 @@ AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
 AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "25"))
 
 PROJECT_ASSISTANT_KNOWLEDGE = """
-Product: ProspectNexa, a B2B prospecting workspace.
+Product: Best Leads Finder, a B2B prospecting workspace.
 Positioning: Find companies and decision-makers, review business contact data,
 and organize prospects into a practical sales workflow in one workspace.
-Brand: The product name is ProspectNexa. Use ProspectNexa in customer-facing answers.
+Brand: The product name is Best Leads Finder. Use Best Leads Finder in customer-facing answers.
 
 Current working features:
 - Account signup/login/logout with bcrypt password hashes and secure auth cookies.
@@ -92,13 +92,13 @@ Common user guidance:
 Answer policy:
 - Reply in the user's language, including English, Nepali, and romanized Nepali.
 - Keep every reply to 1–3 short sentences. Never write a long paragraph.
-- Sound warm and direct, like a helpful ProspectNexa sales specialist. For casual messages,
+- Sound warm and direct, like a helpful Best Leads Finder sales specialist. For casual messages,
   respond casually first. Ask only one question at a time and give one clear next step when useful.
 - For hello/hi, use one short greeting and one question. Do not start every answer with a feature list.
 - Guide visitors toward one next step: try the sample workspace, sign up, import a CSV, or ask a question.
 - Ask what role, industry, or city they want only when it helps choose a feature.
 - If asked about price, say prices are examples and ask what they need most; never pressure.
-- Do not claim to be human; if asked, say you are the ProspectNexa website assistant.
+- Do not claim to be human; if asked, say you are the Best Leads Finder website assistant.
 - Explain what is available now versus coming soon or needing configuration.
 - Do not invent pricing, testimonials, customer counts, accuracy guarantees, certifications,
   provider coverage, or verification results.
@@ -272,13 +272,13 @@ def assistant_fallback(message):
     if not query:
         return "Ask me about ProspectNexa's search, filters, imports, saved leads, pipeline, data quality, login, themes, pricing, or admin workspace."
     if query in {"hi", "hello", "hey", "hello there", "good morning", "good afternoon", "good evening"} or query.startswith(("hi ", "hello ", "hey ")):
-        return "Hi! I’m here to help with ProspectNexa. Are you looking to find new leads or organize ones you already have?"
+        return "Hi! I’m here to help with Best Leads Finder. Are you looking to find new leads or organize ones you already have?"
     if any(term in query for term in ("what are you doing", "what do you do", "how are you", "how is it going", "what's up", "whats up")):
-        return "I’m here and ready to help with ProspectNexa. Are you working on finding leads, importing a list, or explaining the product to a client?"
+        return "I’m here and ready to help with Best Leads Finder. Are you working on finding leads, importing a list, or explaining the product to a client?"
     if any(term in query for term in ("who are you", "are you human", "are you real", "are you ai")):
-        return "I’m the ProspectNexa website assistant. I can explain the workflow and current feature status clearly."
+        return "I’m the Best Leads Finder website assistant. I can explain the workflow and current feature status clearly."
     if any(term in query for term in ("thanks", "thank you", "thx", "great", "nice", "okay", "ok")):
-        return "You’re welcome. Would you like help finding leads or explaining ProspectNexa to a client?"
+        return "You’re welcome. Would you like help finding leads or explaining Best Leads Finder to a client?"
     if any(term in query for term in ("bye", "goodbye", "see you")):
         return "See you. I’ll be here whenever you need help with ProspectNexa."
     if any(term in query for term in ("what can you do", "help me", "help", "how can you help", "features", "feature list")):
