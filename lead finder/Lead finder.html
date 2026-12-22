@@ -944,6 +944,27 @@
         .landing-view .feature-card:hover, .landing-view .use-case-card:hover, .landing-view .price-card:hover { transform:translateY(-4px); border-color:#bfd1ec; box-shadow:0 23px 48px rgba(37,68,112,.12); }
         .landing-view .landing-cta { border-radius:20px; background:linear-gradient(120deg,#101f43,#273d76); box-shadow:0 20px 48px rgba(24,49,96,.2); }
         .landing-view .landing-footer { color:#77869c; }
+        .nav-coming-soon { opacity:.52; cursor:not-allowed!important; }
+        .coming-soon-badge { display:inline-flex; align-items:center; margin-left:6px; padding:3px 6px; border:1px solid currentColor; border-radius:99px; font-size:9px; font-weight:800; line-height:1; white-space:nowrap; }
+        .coming-soon-control { opacity:.62; cursor:not-allowed!important; }
+        .overview-view { display:grid; gap:18px; margin-top:18px; }
+        .overview-view.hide { display:none; }
+        .overview-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+        .overview-card, .onboarding-card { padding:17px; border:1px solid #243453; border-radius:15px; background:linear-gradient(145deg,#142441,#101a30); }
+        .overview-card span, .overview-card small { display:block; color:#91a2bf; font-size:11px; }
+        .overview-card strong { display:block; margin:7px 0 3px; color:#f4f7fc; font-size:28px; letter-spacing:-.05em; }
+        .onboarding-card h2 { margin:0 0 5px; color:#f4f7fc; font-size:17px; }
+        .onboarding-card p { margin:0; color:#91a2bf; font-size:12px; }
+        .onboarding-progress { height:8px; margin:15px 0; border-radius:99px; background:#0b1424; overflow:hidden; }
+        .onboarding-progress i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#9a8cff,#5f8cff); }
+        .onboarding-list { display:grid; gap:8px; }
+        .onboarding-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #243453; color:#cbd8ee; font-size:13px; }
+        .onboarding-item:last-child { border-bottom:0; }
+        .onboarding-item b { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#1d2b50; color:#8fa0bc; font-size:11px; }
+        .onboarding-item.done b { background:#163b32; color:#81dfb5; }
+        .onboarding-item.done span { color:#8fa0bc; text-decoration:line-through; }
+        @media(max-width:900px) { .overview-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media(max-width:600px) { .overview-cards { grid-template-columns:1fr 1fr; gap:8px; } .overview-card { padding:13px; } .overview-card strong { font-size:23px; } }
         .landing-view .landing-nav-actions button, .landing-view .landing-login, .auth-form button, #landingCtaDemoNew { white-space:nowrap; }
         #appView .option-count { display:none; }
         .landing-view .brand-mark, .auth-brand-mark, .workspace-brand-mark { width:30px; height:30px; border:0; border-radius:4px; transform:none; background:#c5f477; box-shadow:none; clip-path:polygon(0 0,100% 0,64% 42%,64% 100%,38% 82%,38% 42%); }
@@ -1147,9 +1168,9 @@
             <button class="static-nav" data-nav-action="meetings">▦ Meetings</button>
             <div class="nav-heading">Connections <span>⌃</span></div>
             <button class="static-nav" data-nav-action="integrations">↗ Connections</button>
-            <button class="static-nav" data-nav-action="workflows">⚙ Automations</button>
-            <button class="static-nav" data-nav-action="visitors">◎ Visitor leads</button>
-            <button class="static-nav" data-nav-action="forms">▣ Form leads</button>
+            <button class="static-nav nav-coming-soon" type="button" disabled>⚙ Automations <span class="coming-soon-badge">Coming soon</span></button>
+            <button class="static-nav nav-coming-soon" type="button" disabled>◎ Visitor leads <span class="coming-soon-badge">Coming soon</span></button>
+            <button class="static-nav nav-coming-soon" type="button" disabled>▣ Form leads <span class="coming-soon-badge">Coming soon</span></button>
         </nav>
         <div class="user-box"><strong id="userName"></strong><span id="userEmail"></span><a id="adminLink" class="hide" href="/admin">Open Admin Panel</a><div class="theme-toggle" role="group" aria-label="Dashboard theme"><button id="themeDark" type="button" aria-pressed="true">Dark</button><button id="themeLight" type="button" aria-pressed="false">Light</button></div><button id="logoutButton">Log out</button></div>
     </header>
@@ -1205,7 +1226,7 @@
                 <div><strong>Selected leads</strong><span id="selectionCount">0 selected</span></div>
                 <div class="selection-toolbar-actions"><input id="topListName" value="My list" aria-label="Saved list name"><button class="p" id="saveSelectedTop" type="button" disabled>Save selected</button><button id="clearSelection" type="button" disabled>Clear selection</button></div>
             </div>
-            <div class="workflow-actions"><span>Selected lead actions</span><button id="qualifySelected">Qualify</button><button id="enrichSelected" type="button" disabled title="Connect a licensed enrichment provider first">Enrich (provider needed)</button><button id="verifySelected">Verify format</button></div>
+            <div class="workflow-actions"><span>Selected lead actions</span><button id="qualifySelected">Qualify</button><button id="enrichSelected" class="coming-soon-control" type="button" disabled title="Connect a licensed enrichment provider first">Enrich <span class="coming-soon-badge">Coming soon</span></button><button id="verifySelected">Verify format</button></div>
             <div class="outcome-strip"><span>Saved <b id="metricSaved">0</b></span><span>Qualified <b id="metricQualified">0</b></span><span>Format checked <b id="metricFormatChecked">0</b></span><span>Source coverage <b id="metricCoverage">0%</b></span><span>Searches <b id="metricSearches">0</b></span><span>Exports <b id="metricExports">0</b></span></div>
             <div class="row"><span id="rc"></span></div>
             <div class="tw">
@@ -1234,7 +1255,7 @@
 
     <div id="v2" class="wrap hide" style="grid-template-columns:1fr">
         <section class="card">
-            <div class="saved-header"><div><span class="workspace-kicker">PROSPECTNEXA / SAVED WORK</span><h1>Saved leads</h1><span id="sc"></span></div><div class="saved-header-actions"><button id="savedExportSelected" type="button" disabled>Export selected</button><button id="ex" type="button">Export all CSV</button><button id="syncCrm">Sync to CRM</button><button id="cl">Clear saved</button></div></div>
+            <div class="saved-header"><div><span class="workspace-kicker">PROSPECTNEXA / SAVED WORK</span><h1>Saved leads</h1><span id="sc"></span></div><div class="saved-header-actions"><button id="savedExportSelected" type="button" disabled>Export selected</button><button id="ex" type="button">Export all CSV</button><button id="syncCrm" class="coming-soon-control" type="button" disabled>Sync to CRM <span class="coming-soon-badge">Coming soon</span></button><button id="cl">Clear saved</button></div></div>
             <div class="saved-toolbar"><select id="savedListFilter" aria-label="Filter saved leads by list"><option value="">All saved lists</option></select><input id="savedSearch" placeholder="Search saved people, companies, titles..."><span id="savedVisibleCount">0 visible</span><button id="savedSelectAll" type="button">Select visible</button><button id="savedClearSelection" type="button" disabled>Clear selection</button></div>
             <details class="email-drafts-panel"><summary>Email drafts (optional)</summary><div class="email-drafts-content"><label>Email template (use {first} and {company})</label><textarea id="tp" style="min-height:120px">Hi {first},
 
@@ -1294,6 +1315,7 @@ Best regards,
             <div id="navPageStatus" class="nav-module-status" role="status"></div>
             <p id="navPageSummary" class="note"></p>
             <div id="navPageActions" class="row"></div>
+            <div id="overviewView" class="overview-view hide"></div>
             <div id="companiesView" class="hide">
                 <div class="company-insight-grid"><div class="company-insight"><span>Companies</span><strong id="companyCount">0</strong><small>Matching this view</small></div><div class="company-insight"><span>People</span><strong id="companyPeopleCount">0</strong><small>Across matching companies</small></div><div class="company-insight"><span>Contact coverage</span><strong id="companyEmailCoverage">0%</strong><small>Records with an email</small></div></div>
                 <div class="company-filter-card"><div class="company-filter-heading"><div><strong>Refine companies</strong><span>Company filters are separate from People search.</span></div><button id="resetCompanyFilters" type="button">Reset</button></div><div class="company-filter-grid"><label>Company name<input id="companySearch" placeholder="Search company names..."></label><label>Industry<select id="companyIndustry"><option value="">All industries</option></select></label><label>Market / location<select id="companyLocation"><option value="">All locations</option></select></label><label>Company size<select id="companySize"><option value="">All sizes</option></select></label><label>People in result<select id="companyPeopleFilter"><option value="">Any size</option><option value="1">1+ people</option><option value="3">3+ people</option><option value="5">5+ people</option></select></label><label>Sort by<select id="companySort"><option value="people-desc">Most people</option><option value="company-asc">Company name</option><option value="industry-asc">Industry</option><option value="coverage-desc">Contact coverage</option></select></label></div></div>
@@ -1525,7 +1547,13 @@ Best regards,
         $("qualifySelected").onclick = function () { applyLeadAction("qualify") };
         $("enrichSelected").onclick = function () { applyLeadAction("enrich") };
         $("verifySelected").onclick = function () { applyLeadAction("verify") };
-        async function loadMetrics() { try { var metrics = await apiJSON("/api/metrics"); $("metricSaved").textContent = metrics.saved; $("metricQualified").textContent = metrics.qualified; $("metricFormatChecked").textContent = metrics.format_checked; $("metricCoverage").textContent = metrics.source_coverage + "%"; $("metricSearches").textContent = metrics.searches; $("metricExports").textContent = metrics.exports } catch (error) { } }
+        var latestMetrics = { saved: 0, searches: 0, exports: 0, saves: 0, imports: 0 };
+        function renderOverview() {
+            var m = latestMetrics, savedDone = Number(m.saves || m.saved) > 0, importDone = Number(m.imports || 0) > 0, exportDone = Number(m.exports || 0) > 0, noteDone = savedDone, completed = [importDone, savedDone, noteDone, exportDone].filter(Boolean).length;
+            $("overviewView").innerHTML = '<div class="overview-cards"><article class="overview-card"><span>Saved leads</span><strong>' + Number(m.saved || 0) + '</strong><small>Records saved to your lists</small></article><article class="overview-card"><span>Due today</span><strong>0</strong><small>No reminders yet</small></article><article class="overview-card"><span>Searches</span><strong>' + Number(m.searches || 0) + '</strong><small>Successful searches</small></article><article class="overview-card"><span>Exports</span><strong>' + Number(m.exports || 0) + '</strong><small>CSV exports completed</small></article></div><section class="onboarding-card"><h2>Get started with ProspectNexa</h2><p>' + completed + ' of 4 steps complete. These numbers come from your workspace activity.</p><div class="onboarding-progress"><i style="width:' + (completed * 25) + '%"></i></div><div class="onboarding-list"><div class="onboarding-item ' + (importDone ? 'done' : '') + '"><b>' + (importDone ? '✓' : '1') + '</b><span>Load sample leads <small>Demo data</small></span><button type="button" data-overview-route="people">' + (importDone ? 'Open' : 'Load sample leads') + '</button></div><div class="onboarding-item ' + (savedDone ? 'done' : '') + '"><b>' + (savedDone ? '✓' : '2') + '</b><span>Save a list</span><button type="button" data-overview-route="people">Find leads</button></div><div class="onboarding-item ' + (noteDone ? 'done' : '') + '"><b>' + (noteDone ? '✓' : '3') + '</b><span>Add a note</span><button type="button" data-overview-route="lists">Open saved leads</button></div><div class="onboarding-item ' + (exportDone ? 'done' : '') + '"><b>' + (exportDone ? '✓' : '4') + '</b><span>Export CSV</span><button type="button" data-overview-route="lists">Open saved leads</button></div></div></section>';
+            $("overviewView").querySelectorAll("[data-overview-route]").forEach(function (button) { button.onclick = function () { navigateAction(button.dataset.overviewRoute); }; });
+        }
+        async function loadMetrics() { try { var metrics = await apiJSON("/api/metrics"); latestMetrics = metrics; $("metricSaved").textContent = metrics.saved; $("metricQualified").textContent = metrics.qualified; $("metricFormatChecked").textContent = metrics.format_checked; $("metricCoverage").textContent = metrics.source_coverage + "%"; $("metricSearches").textContent = metrics.searches; $("metricExports").textContent = metrics.exports; if (!$('v5').classList.contains('hide') && $('navPageTitle').dataset.module == 'home') renderOverview(); } catch (error) { } }
         $("rs").onclick = function () { ["fsaved", "q", "fco", "ft", "fdp", "fsn", "fi", "fz", "fc", "floc", "fe", "fqual", "fsource"].forEach(function (i) { $(i).value = "" }); $("mainSearch").value = ""; render(); queueServerSearch() };
         $("tb").onchange = function (e) { var i = e.target.dataset.i; if (i != null) { sel[i] = e.target.checked; updateSelectionBar() } };
         $("all").onchange = function (e) { res().forEach(function (d) { sel[d.i] = e.target.checked }); render() };
@@ -1644,6 +1672,8 @@ Best regards,
             $("navPageStatus").dataset.state = statusText.indexOf("not connected") >= 0 || statusText.indexOf("not configured") >= 0 || statusText.indexOf("unavailable") >= 0 || statusText.indexOf("not synced") >= 0 || statusText.indexOf("no ") == 0 ? "unavailable" : "available";
             $("navPageSummary").textContent = page.summary();
             $("companiesView").classList.toggle("hide", action != "companies");
+            $("overviewView").classList.toggle("hide", action != "home");
+            if (action == "home") renderOverview();
             $("navPageActions").innerHTML = page.actions.map(function (item) { return '<button type="button" data-feature-route="' + esc(item.route) + '">' + esc(item.label) + '</button>' }).join("");
             show(5, action);
             if (action == "companies") renderCompanies();
