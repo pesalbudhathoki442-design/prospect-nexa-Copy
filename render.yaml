@@ -32,7 +32,11 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
       - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: SESSION_SECRET
         sync: false
       - key: LEAD_DATA_MODE
         value: demo

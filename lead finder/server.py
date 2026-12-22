@@ -6,6 +6,7 @@ import smtplib
 import sqlite3
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
@@ -15,7 +16,7 @@ from pathlib import Path
 import bcrypt
 import jwt
 from dotenv import load_dotenv
-from flask import Flask, g, jsonify, request, send_from_directory, session, url_for
+from flask import Flask, g, jsonify, redirect, request, send_from_directory, session, url_for
 
 try:
     from authlib.integrations.flask_client import OAuth
@@ -117,6 +118,7 @@ app = Flask(__name__, static_folder=str(BASE_DIR))
 app.secret_key = JWT_SECRET
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_CALLBACK_URL = os.getenv("GOOGLE_CALLBACK_URL") or os.getenv("GOOGLE_REDIRECT_URI")
 google = None
 if OAuth and GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
     oauth = OAuth(app)
@@ -662,7 +664,7 @@ def google_config():
 def google_start():
     if google is None:
         return json_error("Google login is not configured", 503)
-    redirect_uri = os.getenv("GOOGLE_REDIRECT_URI") or url_for("google_callback", _external=True)
+    redirect_uri = GOOGLE_CALLBACK_URL or url_for("google_callback", _external=True)
     return google.authorize_redirect(redirect_uri)
 
 
@@ -671,6 +673,10 @@ def google_callback():
     if google is None:
         return json_error("Google login is not configured", 503)
     try:
+        if request.args.get("error"):
+            error_code = request.args.get("error")
+            message = "Google sign-in was cancelled." if error_code == "access_denied" else "Google sign-in could not be completed. Check the OAuth redirect URI."
+            return redirect(f"/?auth=login&google_error={urllib.parse.quote(message)}")
         token = google.authorize_access_token()
         profile = token.get("userinfo") or {}
         email = normalize_email(profile.get("email", ""))
@@ -684,11 +690,12 @@ def google_callback():
             cursor = connection.execute("INSERT INTO users (name, email, password_hash, is_verified) VALUES (?, ?, ?, 1)", (name, email, random_hash))
             connection.commit()
             user = connection.execute("SELECT id, name, email FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
-        response = send_from_directory(BASE_DIR, "Lead finder.html")
+        response = redirect("/?authenticated=1")
         return set_auth_cookie(response, issue_token(user))
     except Exception as error:
         app.logger.error("Google OAuth failed: %s", error)
-        return json_error("Google sign-in could not be completed", 400)
+        message = "Google sign-in could not be completed. Check the Client ID, secret, and redirect URI."
+        return redirect(f"/?auth=login&google_error={urllib.parse.quote(message)}")
 
 
 @app.post("/api/auth/forgot-password")
