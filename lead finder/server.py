@@ -40,11 +40,10 @@ AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
 AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "25"))
 
 PROJECT_ASSISTANT_KNOWLEDGE = """
-Product: bestleadfinder. (formerly ProspectNexa/LeadFinder), a B2B lead-finding workspace.
+Product: ProspectNexa, a B2B prospecting workspace.
 Positioning: Find companies and decision-makers, review business contact data,
 and organize prospects into a practical sales workflow in one workspace.
-Brand: The product name is bestleadfinder. The lime funnel mark and black/white/lime
-visual identity belong to the product. Use the current name in customer-facing answers.
+Brand: The product name is ProspectNexa. Use ProspectNexa in customer-facing answers.
 
 Current working features:
 - Account signup/login/logout with bcrypt password hashes and secure auth cookies.
@@ -91,11 +90,15 @@ Common user guidance:
   credentials and a matching callback URL.
 
 Answer policy:
-- Answer in the same language as the user when possible, using short plain language.
-- Sound warm, natural, and helpful, like a calm product specialist speaking with a client.
-  Use contractions and conversational phrasing. Do not start every answer with a feature list.
-  For casual messages, respond casually first and only mention product features when relevant.
-  Do not claim to be a human; if directly asked, say you are the bestleadfinder website assistant.
+- Reply in the user's language, including English, Nepali, and romanized Nepali.
+- Keep every reply to 1–3 short sentences. Never write a long paragraph.
+- Sound warm and direct, like a helpful ProspectNexa sales specialist. For casual messages,
+  respond casually first. Ask only one question at a time and give one clear next step when useful.
+- For hello/hi, use one short greeting and one question. Do not start every answer with a feature list.
+- Guide visitors toward one next step: try the sample workspace, sign up, import a CSV, or ask a question.
+- Ask what role, industry, or city they want only when it helps choose a feature.
+- If asked about price, say prices are examples and ask what they need most; never pressure.
+- Do not claim to be human; if asked, say you are the ProspectNexa website assistant.
 - Explain what is available now versus coming soon or needing configuration.
 - Do not invent pricing, testimonials, customer counts, accuracy guarantees, certifications,
   provider coverage, or verification results.
@@ -104,6 +107,10 @@ Answer policy:
 - If a customer asks whether the assistant can do something, distinguish three states:
   Works now, Coming soon, and Needs server/provider configuration. Never promise a deployment,
   payment, mailbox verification, CRM sync, or external data result unless the current app confirms it.
+- Sample records are fictional Demo data. Format checked is not mailbox verification. Never invent
+  database size, accuracy, customers, testimonials, certifications, or guaranteed results.
+- Do not ask for passwords, card numbers, API keys, or private data. If a visitor asks for a human,
+  direct them to the Contact page and stop selling.
 """.strip()
 
 app = Flask(__name__, static_folder=str(BASE_DIR))
@@ -263,17 +270,17 @@ def assistant_fallback(message):
     """Answer common product questions even when no external AI key is configured."""
     query = " ".join(str(message or "").casefold().split())
     if not query:
-        return "Ask me about bestleadfinder's search, filters, imports, saved leads, pipeline, data quality, login, themes, pricing, or admin workspace."
+        return "Ask me about ProspectNexa's search, filters, imports, saved leads, pipeline, data quality, login, themes, pricing, or admin workspace."
     if query in {"hi", "hello", "hey", "hello there", "good morning", "good afternoon", "good evening"} or query.startswith(("hi ", "hello ", "hey ")):
-        return "Hi! I’m the bestleadfinder assistant. I can guide you through finding leads, using filters, importing CSV files, saving leads, managing pipeline stages, checking data quality, and understanding what is coming soon. What would you like to do?"
+        return "Hi! I’m here to help with ProspectNexa. Are you looking to find new leads or organize ones you already have?"
     if any(term in query for term in ("what are you doing", "what do you do", "how are you", "how is it going", "what's up", "whats up")):
-        return "I’m here and ready to help. I can walk you through bestleadfinder, help you choose the right filters, explain an import, or answer a client’s product question. What are you working on?"
+        return "I’m here and ready to help with ProspectNexa. Are you working on finding leads, importing a list, or explaining the product to a client?"
     if any(term in query for term in ("who are you", "are you human", "are you real", "are you ai")):
-        return "I’m the bestleadfinder website assistant. I’m an AI guide for this product, so I can explain the workflow and current feature status clearly."
+        return "I’m the ProspectNexa website assistant. I can explain the workflow and current feature status clearly."
     if any(term in query for term in ("thanks", "thank you", "thx", "great", "nice", "okay", "ok")):
-        return "You’re welcome. If you want, ask me about finding leads, importing a list, saving prospects, or explaining bestleadfinder to a client."
+        return "You’re welcome. Would you like help finding leads or explaining ProspectNexa to a client?"
     if any(term in query for term in ("bye", "goodbye", "see you")):
-        return "See you. I’ll be here whenever you need help with bestleadfinder."
+        return "See you. I’ll be here whenever you need help with ProspectNexa."
     if any(term in query for term in ("what can you do", "help me", "help", "how can you help", "features", "feature list")):
         return "I can help with: 1) People and Companies search, 2) job-title, industry, location and email-status filters, 3) CSV import with mapping and duplicate checks, 4) saved lists, notes and pipeline stages, 5) CSV export, 6) data-source and verification limitations, 7) login and themes, and 8) admin and payment settings."
     if any(term in query for term in ("how do i find", "find a lead", "find leads", "search people", "search leads", "generate leads")):
@@ -285,15 +292,15 @@ def assistant_fallback(message):
     if any(term in query for term in ("password", "jwt", "api key", ".env", "secret")):
         return "I can explain the product, but I cannot show passwords, API keys, JWT secrets, .env values, or private database records."
     if any(term in query for term in ("what is leadfinder", "what is prospectnexa", "what is bestleadfinder", "what does leadfinder do", "what does prospectnexa do", "what does bestleadfinder do", "about the product", "how does this work")):
-        return "bestleadfinder. helps you find companies and decision-makers, review contact-data quality, save useful leads, and move them through a simple follow-up pipeline."
+        return "ProspectNexa helps you search people by role, industry, and city, save the useful ones, and track follow-ups. Want to try it with sample data?"
     if any(term in query for term in ("brand", "website name", "logo", "name of the website")):
-        return "The product is called bestleadfinder. It uses a lime funnel mark with a black, white, and lime visual identity."
+        return "The product is called ProspectNexa. It helps teams find, organize, and follow up with business prospects."
     if any(term in query for term in ("login", "log in", "sign up", "signup", "account", "forgot")):
         return "Create an account with your name, email, and an 8+ character password. Then log in with that email and password. Forgot-password email requires SMTP configuration on the server."
     if any(term in query for term in ("filter", "search", "find lead", "job title", "industry", "country", "location")):
         return "Open People and use Keyword, Company, Job title, Department, Seniority, Industry, Company size, Country, Location, Email status, Qualification, and Source filters. You can save the current filters for later."
     if any(term in query for term in ("import", "csv", "duplicate", "mapping", "spreadsheet")):
-        return "Use the import action to paste or choose CSV data. bestleadfinder. maps standard columns automatically, keeps extra columns, and skips duplicate rows. Review the preview before importing."
+        return "Use Import center to paste or choose a CSV. ProspectNexa maps common columns, checks duplicates, and lets you review the rows before importing."
     if any(term in query for term in ("save", "list", "pipeline", "stage", "note", "follow up", "outreach")):
         return "Select leads, choose a list name, and click Save selected. In saved leads you can add notes, update stages such as New, Contacted, Interested, Won, or Lost, and track outreach."
     if any(term in query for term in ("export", "crm", "sync")):
