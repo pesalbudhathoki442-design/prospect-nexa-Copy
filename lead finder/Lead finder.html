@@ -1110,7 +1110,7 @@
                 <form id="signupForm" class="auth-form">
                     <label for="signupName">Name</label><input id="signupName" autocomplete="name" required placeholder="Your name">
                     <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@company.com">
-                    <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+                    <label for="signupPassword">Password</label><div class="password-field"><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"><button type="button" id="toggleSignupPassword">Show</button></div>
                     <label for="signupConfirm">Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat your password">
                     <button class="p" type="submit" id="signupSubmit">Create account</button>
                     <p id="signupError" class="auth-error"></p>
@@ -1131,7 +1131,7 @@
                 <h1>Choose a new password</h1>
                 <p>Use a password with at least 8 characters.</p>
                 <form id="resetForm" class="auth-form">
-                    <label for="resetPassword">New password</label><input id="resetPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+                    <label for="resetPassword">New password</label><div class="password-field"><input id="resetPassword" type="password" minlength="8" required placeholder="At least 8 characters"><button type="button" id="toggleResetPassword">Show</button></div>
                     <label for="resetConfirm">Confirm password</label><input id="resetConfirm" type="password" minlength="8" required placeholder="Repeat your password">
                     <button class="p" type="submit" id="resetSubmit">Update password</button>
                     <p id="resetError" class="auth-error"></p><p id="resetMessage" class="auth-success"></p>
@@ -1433,7 +1433,10 @@ Best regards,
         $("showForgot").onclick = function () { showAuthPanel("forgotPanel") };
         $("backToLogin").onclick = function () { showAuthPanel("loginPanel") };
         $("resetBackToLogin").onclick = function () { history.replaceState({}, "", location.pathname); showAuthPanel("loginPanel") };
-        $("toggleLoginPassword").onclick = function () { var field = $("loginPassword"), visible = field.type == "text"; field.type = visible ? "password" : "text"; this.textContent = visible ? "Show" : "Hide" };
+        function bindPasswordToggle(buttonId, fieldId) { var button = $(buttonId), field = $(fieldId); if (!button || !field) return; button.onclick = function () { var visible = field.type == "text"; field.type = visible ? "password" : "text"; this.textContent = visible ? "Show" : "Hide" }; }
+        bindPasswordToggle("toggleLoginPassword", "loginPassword");
+        bindPasswordToggle("toggleSignupPassword", "signupPassword");
+        bindPasswordToggle("toggleResetPassword", "resetPassword");
         $("googleButton").onclick = async function () { try { var config = await apiJSON("/api/auth/google/config"); if (!config.enabled) { $("googleError").textContent = "Google login is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env first."; return } location.href = API_BASE + "/api/auth/google/start" } catch (error) { authFormError("googleError", error) } };
         $("loginForm").onsubmit = async function (event) { event.preventDefault(); if (authBusy) return; authBusy = true; setButtonBusy("loginSubmit", true, "Log in"); try { var data = await apiJSON("/api/auth/login", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value, password: $("loginPassword").value }) }); enterWorkspace(data.user) } catch (error) { authFormError("loginError", error) } finally { authBusy = false; setButtonBusy("loginSubmit", false, "Log in") } };
         $("signupForm").onsubmit = async function (event) { event.preventDefault(); if (authBusy) return; authBusy = true; setButtonBusy("signupSubmit", true, "Create account"); try { var data = await apiJSON("/api/auth/register", { method: "POST", body: JSON.stringify({ name: $("signupName").value, email: $("signupEmail").value, password: $("signupPassword").value, confirm_password: $("signupConfirm").value }) }); enterWorkspace(data.user) } catch (error) { authFormError("signupError", error) } finally { authBusy = false; setButtonBusy("signupSubmit", false, "Create account") } };
