@@ -34,7 +34,7 @@ if not JWT_SECRET:
 DATABASE_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "leadfinder.sqlite3"))
 COOKIE_NAME = "leadfinder_token"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
-JWT_DAYS = int(os.getenv("JWT_DAYS", "7"))
+JWT_DAYS = int(os.getenv("JWT_DAYS", "30"))
 AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
 AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
